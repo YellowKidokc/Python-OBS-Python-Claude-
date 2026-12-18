@@ -93,8 +93,10 @@ function node(parent,tag,text){
 function render(openId){
  list.replaceChildren()
  if(!rows.length)node(list,'p','No records yet. Add a convergence or import an exported collection.')
- for(const r of rows){
-   const card=node(list,'article','')
+ for(const r of rows)drawCard(list,r,openId,edit)
+}
+function drawCard(host,r,openId,onEdit){
+   const card=node(host,'article','')
    const pill=node(card,'button',r.grade+' · '+r.converging_domains.length+' domains')
    pill.className='con-pill'
    node(card,'strong',r.label)
@@ -121,7 +123,7 @@ function render(openId){
      if(url){a.target='_blank';a.rel='noopener noreferrer'}
      else a.onclick=e=>{
        e.preventDefault()
-       if(location.protocol==='file:'){status.textContent='Open the dashboard to look up '+name+' in Linked definitions.';return}
+       if(location.protocol==='file:'){a.textContent=name+' · Open the dashboard for linked definitions';return}
        if(document.getElementById('sense').disabled)return
        document.querySelector('[data-view="links"]').click()
        const sense=document.getElementById('sense')
@@ -129,8 +131,7 @@ function render(openId){
        document.getElementById('load').requestSubmit()
      }
    }
-   node(body,'button','Edit record').onclick=()=>edit(r)
- }
+   node(body,'button','Edit record').onclick=()=>onEdit(r)
 }
 get('new').onclick=()=>edit(null)
 get('cancel').onclick=()=>{form.hidden=true;status.textContent=''}
@@ -167,5 +168,6 @@ try{
  const data=JSON.parse(snapshot||'[]')
  data.forEach(validate);rows=data;render()
 }catch{snapshot=undefined;status.textContent='Local records unavailable. Check browser storage.'}
+window.atlasCards={drawCard,validate,lines,node}
 if(location.hash==='#convergence')show()
 })()
