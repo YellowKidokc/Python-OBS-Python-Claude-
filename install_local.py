@@ -5,7 +5,7 @@ import sys
 root = Path(__file__).resolve().parent
 for target in sys.argv[1:]:
     app = Path(target)
-    for name in ['LocalFiles.tsx','LocalFiles.css']:
+    for name in ['Inventory.tsx','LocalFiles.tsx','LocalFiles.css']:
         src = root/'dashboard/src/pages'/name
         dest = app/'src/pages'/name
         if src.resolve()!=dest.resolve():

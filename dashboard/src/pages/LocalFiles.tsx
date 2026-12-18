@@ -1,3 +1,4 @@
+import Inventory from './Inventory'
 import { useRef, useState } from 'react'
 import './LocalFiles.css'
 
@@ -6,6 +7,7 @@ const label = (file:File) => file.webkitRelativePath || file.name
 
 export default function LocalFiles(){
   const [files,setFiles]=useState<File[]>([])
+  const [selection,setSelection]=useState({id:0,count:0})
   const [query,setQuery]=useState('')
   const [page,setPage]=useState(0)
   const [active,setActive]=useState<File>()
@@ -17,6 +19,8 @@ export default function LocalFiles(){
     if(!list?.length)return
     version.current++
     setActive(undefined);setResult(undefined);setPreview('');setStatus('')
+    const count=list.length
+    setSelection(prev=>({id:prev.id+1,count}))
     setFiles(Array.from(list).filter(f=>!label(f).split('/').some(p=>p.startsWith('.')))
       .sort((a,b)=>label(a).localeCompare(label(b))))
     setPage(0);setQuery('')
@@ -48,6 +52,7 @@ export default function LocalFiles(){
       <input type="file" multiple {...(!i?{webkitdirectory:''}:{})} onChange={e=>{choose(e.target.files);e.target.value=''}}/>
     </label>)}
     <input aria-label="Search paths" placeholder="Filter by name, folder or extension" value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></div>
+    {selection.count>0&&<Inventory key={selection.id} files={files} open={open} skipped={selection.count-files.length}/>}
     <div className="lfgrid"><article>
       <div className="lfbar"><b>{filtered.length.toLocaleString()} files</b>
       <button disabled={!page} onClick={()=>setPage(page-1)}>Previous</button>
@@ -67,3 +72,4 @@ export default function LocalFiles(){
     </article></div>
   </section>
 }
+
