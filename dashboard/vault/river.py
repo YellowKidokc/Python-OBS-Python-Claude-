@@ -86,6 +86,12 @@ def reviews():
 
 def handle(req):
     action=req["action"]
+    if action=="wholeVault":
+        from corpus_search import search
+        return search(req.get('query',''),req.get('offset',0))
+    if action=="seriesBoard":
+        from series_board import handle as board
+        return board(req)
     if action=='intelligence':
         from intelligence.runner import run
         return run(req)
@@ -100,8 +106,9 @@ def handle(req):
         report=w.json.loads(w.STATE.read_text('utf8'))
         try:
             with w.closing(w.pg.connect(w.pg.connection_info(w.DB))) as conn,conn.cursor() as cur:
-                cur.execute("SELECT count(*) FROM public.research_vault_notes WHERE vault=%s AND split_part(path,'/',1)=ANY(%s)",(w.VAULT,w.NAMES))
+                cur.execute("SELECT count(*) FROM public.research_vault_notes WHERE vault=%s",(w.VAULT,))
                 report['saved']=cur.fetchone()[0]
+                report['root']=w.VAULT
         except Exception:
             report['saved']='Offline'
         return report

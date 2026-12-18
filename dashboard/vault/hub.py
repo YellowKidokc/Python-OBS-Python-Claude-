@@ -31,8 +31,10 @@ def handle(req,open_db,rows,CACHE,MEMORY):
     try:
         with closing(w.pg.connect(w.pg.connection_info(w.DB))) as db,db.cursor() as cur:
             db.set_session(readonly=True)
-            base=" FROM public.research_vault_notes WHERE vault=%s AND split_part(path,'/',1)=ANY(%s)"
-            args=(w.VAULT,w.NAMES)
+            from corpus_search import scope
+            constraint,args,_=scope(cur)
+            base=" FROM public.research_vault_notes"+constraint
+            cur.execute("SET LOCAL statement_timeout=90000")
             if mode=='overview':
                 cur.execute("SELECT count(*), count(distinct sha256),count(distinct split_part(path,'/',1)),max(synced_at)"+base,args)
                 result['notes'],result['unique'],result['folders'],result['latest']=cur.fetchone()

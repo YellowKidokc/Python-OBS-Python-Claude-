@@ -10,15 +10,9 @@ def search(req):
     term=req['term'].strip()
     if not 2<=len(term)<=90 or '\n' in term:raise ValueError()
     pos=max(0,min(int(req.get('offset',0)),50000))
-    with contextlib.closing(w.pg.connect(w.pg.connection_info(w.DB))) as db, db.cursor() as c:
-        db.set_session(readonly=True)
-        c.execute("SET LOCAL statement_timeout=75000")
-        c.execute("""SELECT path,substring(markdown from greatest(1,i-100) for 275),synced_at FROM (
-          SELECT path,markdown,synced_at,strpos(lower(markdown),lower(%s)) AS i FROM public.research_vault_notes
-          WHERE vault=%s AND split_part(path,'/',1)=ANY(%s)
-        ) s WHERE i>0 ORDER BY path LIMIT 31 OFFSET %s""",(term,w.VAULT,w.NAMES,pos))
-        rows=c.fetchall()
-    return dict(more=len(rows)>30,items=[dict(path=p,snippet=s,when=t.isoformat(),url=uri(p)) for p,s,t in rows[:30]])
+    from corpus_search import search as search_notes
+    results=search_notes(term,pos,30,onlytext=True)
+    return dict(more=results['more'],items=[dict(path=x['path'],snippet=x['snippet'],when=x['time'],url=uri(x['path'])) for x in results['notes']])
 def uri(p):return 'obsidian://open?vault=Obsidian&file='+quote(p,safe='')
 def check(path):
     if path.is_symlink() or path.is_junction():raise ValueError()

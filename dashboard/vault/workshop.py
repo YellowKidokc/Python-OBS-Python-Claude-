@@ -13,7 +13,9 @@ BOOKS={'Classification':'DOCUMENT_CLASSIFICATION_STANDARD/MASTER_CLASSIFICATION_
        'Fruits':'templates/Fruits Template.xlsx','Truth results':'templates/Truth_Engine_Results_Template.xlsx',
        'Truth workbench':'templates/Truth_Engine_v2_Workbench.xlsx'}
 
+from paper_scope import blocked,exclusions
 def valid(p):
+    if blocked(p):return False
     return not (p.name.startswith('.') or p.is_symlink() or p.is_junction() or p.name in ('node_modules','__pycache__'))
 
 def pick(req):

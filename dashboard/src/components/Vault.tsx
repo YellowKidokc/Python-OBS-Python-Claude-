@@ -5,7 +5,7 @@ import './Vault.css'
 
 type Target={root:string; database:string}
 type Plan={checked:number;added:number;updated:number;skipped:number;missing:number;id:string;paths:string[];host:string;existing:boolean}
-type Note={path:string;time:string}
+type Note={path:string;time:string;kind?:string;snippet?:string}
 const key='fis.vault.v1'
 async function call(action:string, params:object={}) {
   const r=await fetch('/__vault',{method:'POST',headers:{'Content-Type':'application/json','X-FIS-Vault':'1'},
@@ -17,7 +17,7 @@ async function call(action:string, params:object={}) {
 }
 const message=(e:unknown)=>e instanceof Error?e.message:'Operation failed'
 const stamp=()=>new Date().toLocaleTimeString()
-type Week={state:string,start:string,end?:string,extensions:string[],folders:Record<string,Record<string,number>>,saved:number}
+type Week={retained?:number,root?:string,state:string,start:string,end?:string,extensions:string[],folders:Record<string,Record<string,number>>,saved:number}
 function Weekly({reader}:{reader:boolean}){
  const [w,set]=useState<Week>()
  const [error,fail]=useState('')
@@ -25,13 +25,14 @@ function Weekly({reader}:{reader:boolean}){
  const [notes,show]=useState<Note[]>([])
  const [note,open]=useState<{text:string,path:string}|null>(null)
  const [busy,lock]=useState(false)
- const target={database:'theophysics_corpus',root:'H:\\Obsidian'}
+ const [more,setMore]=useState(false)
+ const target={database:'theophysics_corpus',root:w?.root||'H:\\Obsidian'}
  async function refresh(){
   try{set(await call('weekly',{river:true}));fail('')}catch(e){fail(message(e))}
  }
- async function search(value:string){
+ async function search(value:string,append=false){
   lock(true);open(null);query(value)
-  try{show((await call('list',{...target,query:value})).notes);fail('')}catch(e){fail(message(e))}finally{lock(false)}
+  try{const result=await call('wholeVault',{river:true,query:value,offset:append?notes.length:0});show(append?[...notes,...result.notes]:result.notes);setMore(result.more);fail(result.notes.length?'':'No matching indexed files.')}catch(e){fail(message(e))}finally{lock(false)}
  }
  useEffect(()=>{void refresh()},[])
  useEffect(()=>{if(w?.state==='running'){const t=setTimeout(refresh,20000);return ()=>clearTimeout(t)}},[w])
@@ -41,22 +42,22 @@ function Weekly({reader}:{reader:boolean}){
  <p>theophysics_corpus · Sundays at 10 AM Central · Runs on HP while signed in. Missing files are retained.</p>
  {error&&<p role="alert">{error}</p>}
  {w&&<>
- <div className="v-grid">{Object.entries({'Saved in 14 folders':w.saved,'Added':sum('new'),'Updated':sum('updated'),'Held back':sum('screened','encoding','large','older','retry')}).map(([k,v])=><div key={k}><small>{k}</small><strong>{v.toLocaleString()}</strong></div>)}</div>
- <p>{w.end?'Finished':'Started'} {new Date(w.end||w.start).toLocaleString()} · {w.state} · {w.extensions.join(', ')} · {sum('same').toLocaleString()} unchanged · {sum('retained')} missing</p>
+ <div className="v-grid">{Object.entries({'Obsidian text files':w.saved,'Added':sum('new'),'Updated':sum('updated'),'Held back':sum('screened','encoding','large','older','retry')}).map(([k,v])=><div key={k}><small>{k}</small><strong>{v.toLocaleString()}</strong></div>)}</div>
+ <p>{w.end?'Finished':'Started'} {new Date(w.end||w.start).toLocaleString()} · {w.state} · {w.extensions.join(', ')} · {sum('same').toLocaleString()} unchanged · {w.retained||0} missing</p>
  <details><summary>Folder results and exclusions</summary>
  <p>{sum('screened')} possible credentials · {sum('encoding')} unreadable as UTF-8 text · {sum('large')} over 16 MiB · {sum('older')} older than database · {sum('retry')} read errors</p>
  {Object.entries(w.folders).map(([name,r])=><div className="v-line" key={name}>
- {reader?<button disabled={busy} onClick={()=>search(name+'/')}>{name}</button>:<b>{name}</b>}
+ {reader?<button disabled={busy} onClick={()=>search(name==='(root)'?'':name+'/')}>{name}</button>:<b>{name}</b>}
  <span>{r.error||((r.found||0).toLocaleString()+' found · '+((r.new||0)+(r.updated||0))+' saved this run · '+((r.screened||0)+(r.encoding||0)+(r.large||0)+(r.retry||0)+(r.older||0))+' held back')}</span></div>)}
  </details>
  </>}
  {reader?<><form className="v-line" onSubmit={e=>{e.preventDefault();void search(q)}}>
- <input aria-label="Search corpus paths" placeholder="Folder or note name" value={q} onChange={e=>query(e.target.value)}/>
+ <input aria-label="Search all Obsidian" placeholder="Path or exact phrase anywhere in Obsidian" value={q} onChange={e=>{query(e.target.value);setMore(false)}}/>
  <button disabled={busy}>Search corpus</button></form>
- <small>Up to 100 matching paths from H:\Obsidian in PostgreSQL, including retained and manually saved notes.</small>
+ <small>All indexed Obsidian folders · path matches first, then text. Other formats are searchable by filename. Results expand during the initial scan.</small>
  {!!notes.length&&<div className="v-reader"><div>{notes.map(n=><button key={n.path} disabled={busy} onClick={async()=>{
- lock(true);try{open({...await call('note',{...target,path:n.path}),path:n.path})}catch(e){fail(message(e))}finally{lock(false)}
- }}>{n.path}</button>)}</div><article>{note?<><h2>{note.path}</h2><pre>{note.text}</pre></>:'Select a note to read it.'}</article></div>}</>:<Link to="/vault">Search saved notes →</Link>}
+ if(n.kind&&n.kind!=='text'){open({path:n.path,text:'Indexed by path only · '+n.kind});return}lock(true);try{open({...await call('note',{...target,path:n.path}),path:n.path})}catch(e){fail(message(e))}finally{lock(false)}
+ }}>{n.path}{n.snippet&&<small style={{display:"block",whiteSpace:"normal"}}>{n.snippet}</small>}</button>)}{more&&<button disabled={busy} onClick={()=>void search(q,true)}>Show more</button>}</div><article>{note?<><h2>{note.path}</h2><pre>{note.text}</pre></>:'Select a note to read it.'}</article></div>}</>:<Link to="/vault">Search saved notes →</Link>}
  </section>
 }
 export default function Vault(){
@@ -202,7 +203,7 @@ export default function Vault(){
         <div>{notes.length===0 && <p>{busy?'Loading…':'No saved notes to show.'}</p>}
         {notes.map(n=><button key={n.path} disabled={!!busy} aria-pressed={note?.path===n.path}
           onClick={()=>run('Reading saved note',async()=>setNote({...await call('note',{...target,path:n.path}),path:n.path}))}>
-          <FileText size={14}/><span>{n.path}<small>{new Date(n.time).toLocaleString()}</small></span></button>)}</div>
+          <FileText size={14}/><span>{n.path}<small>{n.snippet}</small><small>{new Date(n.time).toLocaleString()}</small></span></button>)}</div>
         <article>{note?<><h2>{note.path}</h2><small>SHA-256 · {note.sha}</small><pre>{note.text}</pre></>:<p>Select a saved note to read its source and verify its version.</p>}</article>
       </div>
     </section>}

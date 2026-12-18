@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Series desk · FIS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c111a;color:#e2e9f4;font:15px/1.55 system-ui;color-scheme:dark}main{max-width:1480px;margin:auto;padding:3vw}a,summary{color:#83dcd0;cursor:pointer}h1{font-size:34px;margin:14px 0 4px}h2{font-size:21px}button,input,select,textarea{font:inherit;padding:9px 13px;color:inherit;border:1px solid #35445a;border-radius:7px;background:#162131}button{cursor:pointer}button:hover{border-color:#7acdc1}button:disabled{opacity:.5}.primary{background:#ebbb65;color:#101923;font-weight:600}.bar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:10px 0}section,.card{background:#101a28;border:1px solid #253349;padding:18px;border-radius:12px;margin:14px 0}.scroll{overflow:auto;max-height:65vh}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}th,td{padding:11px 12px;border-bottom:1px solid #253349;vertical-align:top}th{position:sticky;top:0;background:#172334;color:#a1b6d3}td:first-child{white-space:nowrap}small,p{color:#adbed4}small{display:block}.good{color:#83dcd0}.hold{color:#edbd78}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}#message{position:sticky;top:0;z-index:2;background:#0c111a;color:#ebbb65;padding:8px 0}#counts{display:flex;gap:12px;flex-wrap:wrap}.card{flex:1;min-width:130px;margin:0}.card b{font-size:25px;display:block}input{flex:1;min-width:175px}#answer{color:#e2e9f4}details{margin:10px 0}td details{margin:0}#report{overflow-wrap:anywhere}
+</style>
+<main>
+<a href="/">← File Intelligence Hub</a>　<a href="/api/index.html">API Console</a>　<a href="/papers/grader">Paper Grader</a>
+<h1>Series desk</h1>
+<div class="bar"><button id="reload">Refresh evidence</button><span id="sync"></span></div>
+<div role="status" id="message"></div><div id="counts"></div>
+<section><h2>Ask the papers</h2>
+<div class="bar"><a href="/vault">Search all files</a><select id="scope" aria-label="Search series"><option value="">All indexed papers</option><option value="@vault">All Obsidian · exact phrase</option><option>GOD</option><option>MIM</option><option>MDA</option></select><input id="q" aria-label="Question" placeholder="What distinguishes a conditional ought from an unconditional one?"><button id="find">Find passages</button><button id="ask" class="primary">Answer locally</button></div>
+<small>Ollama · nomic-embed-text for retrieval · Qwen for draft answers. Check citations against the excerpts. Only current file hashes are eligible.</small>
+<pre id="answer"></pre><div id="sources"></div></section>
+<section><h2>Paper readiness</h2>
+<div class="bar"><select id="series" aria-label="Series"><option value="">All series</option><option>GOD</option><option>MIM</option><option>MDA</option></select><input id="filter" aria-label="Filter papers" placeholder="Filter by ID, path or status"><button id="grade">Grade selected series</button><button id="index">Index next pending paper</button></div>
+<small>Direct = selected manuscript in the paper folder. Linked only = explicit directory full text used for grading and search when no direct paper exists. A dash means no evidence found in the checked locations. HTML hashes refer to the build receipt. Media counts include candidate matches and copies. Neither confirms alignment with the current text.</small>
+<div class="scroll"><table><thead><tr><th>Paper</th><th>Source</th><th>Passages</th><th>HTML</th><th>Images</th><th>Audio</th><th>Podcast</th><th>API files</th><th>Grader</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="report"></div></section>
+<section><details id="registerBox"><summary>Register a series folder</summary>
+<p>Choose a series inside Obsidian. Only direct manuscripts inside numbered paper folders are eligible. Review multiple candidates individually. The local weekly index will include these papers.</p>
+<div class="bar"><input id="code" placeholder="Unique code, e.g. LOG"><input id="path" placeholder="Folder relative to Obsidian"><button id="register">Register folder</button></div><p id="registered"></p></details></section>
+<section><h2>Folder exclusions</h2><p>Comma-separated folder names at any depth. Applies to the series desk, paper picker, grader and future vault sync scans. Existing database records stay intact.</p>
+<div class="bar"><input id="exclude" aria-label="Excluded folders" placeholder="Examples: 03_DRAFTS, LEGACY"><button id="save">Save exclusions</button></div></section>
+<section><h2>Run history</h2><p id="builder"></p><div id="runs"></div><details><summary id="ledger">API receipts</summary><p>Recorded station attempts from .APICALLS/_engine/RECEIPTS and dashboard Atlas requests, including errors and rejected requests. Counts do not indicate billing. Receipts without paper identifiers stay unassigned.</p><div class="scroll"><table><thead><tr><th>Time UTC</th><th>Goal</th><th>Provider / model</th><th>Status</th><th>Tokens in / out</th><th>Run ID</th></tr></thead><tbody id="calls"></tbody></table></div></details></section>
+</main><script src="desk.js"></script></html>

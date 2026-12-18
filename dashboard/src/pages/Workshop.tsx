@@ -85,7 +85,7 @@ function Picker({open}:{open:(name:string,text:string)=>void}){
  <select aria-label="Paper root" value={root} onChange={e=>{setRoot(e.target.value);setPath('')}}>{['Definitions','Glossary','Working papers','MIM','Obsidian'].map(s=><option key={s}>{s}</option>)}</select>
  <button disabled={!path||busy} onClick={()=>setPath(path.split('/').slice(0,-1).join('/'))}>Up</button>
  <input placeholder="Filter this folder" value={q} onChange={e=>search(e.target.value)}/></div>
- <small>{root} / {path}</small>
+ <small>{root} / {path}</small> <a href={root==="Obsidian"&&path?"/series/index.html?folder="+encodeURIComponent(path):"/series/index.html"}>Register or grade a series · folder exclusions ↗</a>
  <div className="pw-files">{data.items?.filter((x:Data)=>x.name.toLowerCase().includes(q.toLowerCase())).map((x:Data)=><button key={x.name} disabled={busy} onClick={()=>x.dir?setPath(join(x.name)):choose(x.name)}>{x.dir?<Folder size={15}/>:<FileText size={15}/>}{x.name}</button>)}</div>
  <button disabled={busy||!data.items} onClick={async()=>{lock(true);say('Scanning…');try{const r=await call('batch',{root,path});setData({...data,...r});say('')}catch(e){say(err(e))}finally{lock(false)}}}>Scan this folder</button>
  <p>{status||'Up to 50 direct Markdown or text files, 600 KB each. Select a paper to open its results.'}</p>

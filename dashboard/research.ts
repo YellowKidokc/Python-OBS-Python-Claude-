@@ -1,5 +1,9 @@
+import {appendFile,mkdir} from 'node:fs/promises'
+import path from 'node:path'
+import os from 'node:os'
+import {randomUUID} from 'node:crypto'
 type RequestData={mode:string; query?:string; provider?:string; prompt?:string; approved?:boolean}
-export async function research(req:RequestData){
+async function execute(req:RequestData){
   const key=process.env.DEEPSEEK_API_KEY
   if(req.mode==='status')return {configured:Boolean(key)}
   if(req.mode==='web'){
@@ -39,4 +43,23 @@ export async function research(req:RequestData){
   if(!response.ok)return {error:'DeepSeek returned HTTP '+response.status+'. No automatic retry.'}
   const result=await response.json() as {choices?:{message?:{content?:string}}[]}
   return {answer:result.choices?.[0]?.message?.content||'No draft returned.'}
+}
+
+export async function research(req:RequestData){
+  if(req.mode==='status')return execute(req)
+  let status='error'
+  try{
+    const result=await execute(req)
+    status=result.error?'error':'ok'
+    return result
+  }finally{
+    try{
+      const dir=path.join(process.env.LOCALAPPDATA||os.homedir(),'FIS-settings')
+      await mkdir(dir,{recursive:true})
+      const web=req.mode==='web'
+      const entry={timestamp_utc:new Date().toISOString(),goal_id:web?'Atlas lookup':'Atlas draft request',
+        run_id:randomUUID(),provider:web?(req.provider==='crossref'?'Crossref':'Wikipedia'):'DeepSeek',model:web?'':'deepseek-flash',status}
+      await appendFile(path.join(dir,'atlas-requests.jsonl'),JSON.stringify(entry)+'\n')
+    }catch{console.warn('Could not save Atlas request receipt')}
+  }
 }

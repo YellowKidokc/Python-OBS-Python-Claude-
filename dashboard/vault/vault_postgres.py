@@ -80,6 +80,9 @@ def check(root, info, progress=lambda n:None, cancelled=lambda:False):
                 old = {path:(size,mtime,digest) for path,size,mtime,digest in cur}
     changes = {}
     seen = skipped = 0
+    from paper_scope import exclusions,blocked
+    deny=exclusions()
+    if blocked(root,deny):raise PermissionError()
     stack = [root]
     while stack:
         if cancelled():
@@ -89,6 +92,7 @@ def check(root, info, progress=lambda n:None, cancelled=lambda:False):
             for item in entries:
                 if cancelled():
                     raise InterruptedError()
+                if blocked(item.name,deny):continue
                 if item.name.startswith(".") or item.name.casefold() in SKIP:
                     continue
                 st = item.stat(follow_symlinks=False)
