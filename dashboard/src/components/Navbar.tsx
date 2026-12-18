@@ -41,6 +41,7 @@ const stageGroups: StageGroup[] = [
       { label: 'Knowledge graph', path: '/graph', icon: Network },
       { label: 'Research library', path: '/library', icon: FolderTree },
       { label: 'Definition Atlas', path: '/definition-atlas/index.html', icon: BookOpen },
+      { label: 'Obsidian Research', path: '/definition-atlas/index.html#obsidian', icon: BookOpen },
       { label: 'Series Atlas', path: '/definition-atlas/index.html#series/GOD-IS', icon: BookOpen },
       { label: 'Definitions', path: '/', icon: BookOpen },
       { label: 'Paper Intelligence', path: '/papers/intelligence', icon: Brain },
