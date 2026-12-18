@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · Global Concept Graph — Click-Down Atlas</title>
+<link rel="stylesheet" href="atlas-shell.css">
+<style>
+  html,body{height:100%;overflow:hidden}
+  .bar{position:relative;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:26px 30px 10px}
+  .bar h1{font:20px var(--serif);margin:0 8px 0 0}
+  .bar .sp{flex:1}
+  #cv{position:fixed;inset:0;display:block;cursor:grab}
+  #cv.drag{cursor:grabbing}
+  .stats{position:fixed;left:30px;bottom:26px;z-index:20;font:600 10px var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+  .legend{position:fixed;right:30px;bottom:26px;z-index:20;background:rgba(10,13,16,.92);border:1px solid var(--line2);border-radius:12px;padding:16px 18px;font:600 12.5px var(--mono);color:var(--mut);max-width:330px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .legend.left{right:auto;left:30px}
+  .legend .t{display:flex;align-items:center;gap:9px;margin:3.5px 0}
+  .legend .d{width:11px;height:11px;border-radius:50%}
+  .legend hr{border:0;border-top:1px solid var(--line);margin:9px 0}
+  .legend .lbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .legend .ltag{font:700 11px var(--mono);letter-spacing:.16em;color:var(--gold)}
+  .legend .lbtn{margin-left:auto;border:1px solid var(--line2);background:var(--p2);color:var(--dim);border-radius:6px;padding:3px 9px;cursor:pointer;font:700 11px var(--mono)}
+  .legend .lbtn:hover{border-color:var(--gold);color:var(--gold)}
+  .legend.min .lbody{display:none}
+  .panel{position:fixed;left:50%;transform:translateX(-50%);bottom:44px;z-index:25;width:min(900px,94vw);display:none;
+    background:linear-gradient(180deg,rgba(16,20,26,.97),rgba(9,12,15,.98));border:1px solid var(--line2);border-radius:14px;padding:20px 24px;box-shadow:0 14px 44px rgba(0,0,0,.5)}
+  .panel.open{display:block}
+  .panel h2{font:26px var(--serif);margin:2px 0 8px}
+  .panel .tag{display:inline-block;border:1px solid var(--line2);border-radius:6px;padding:3px 10px;font:700 11px var(--mono);letter-spacing:.08em;color:var(--mut);margin-right:6px;text-transform:uppercase}
+  .panel p.desc{font-size:15px;color:#c9cdd4;line-height:1.6;margin:10px 0}
+  .panel .rels{max-height:130px;overflow:auto;font:13px var(--mono);color:var(--mut);display:grid;grid-template-columns:1fr 1fr;gap:3px 18px}
+  .panel .rels a{color:var(--mut);text-decoration:none;cursor:pointer}
+  .panel .rels a:hover{color:var(--gold)}
+  .panel .close{position:absolute;top:10px;right:12px;cursor:pointer;color:var(--dim);font:14px var(--mono)}
+  .panel .close:hover{color:var(--gold)}
+  .panel .acts{margin-top:10px;display:flex;gap:8px}
+</style></head>
+<body>
+<div class="gframe"><i class="tl">✦</i><i class="tr">✦</i><i class="bl">✦</i><i class="br">✦</i></div>
+<canvas id="cv"></canvas>
+
+<div class="bar">
+  <a class="k" style="text-decoration:none" href="index.html">← ATLAS</a>
+  <h1>01 · Global Concept Graph</h1>
+  <div class="chips" id="domChips"><button class="chip on" data-v="">ALL</button><button class="chip" data-v="foundational">FOUNDATIONAL</button><button class="chip" data-v="bridge">BRIDGE</button><button class="chip" data-v="adversarial">ADVERSARIAL</button></div>
+  <div class="chips" id="qChips"><button class="chip on" data-v="">Q·ALL</button><button class="chip" data-v="q0">Q0</button><button class="chip" data-v="q1">Q1</button><button class="chip" data-v="q2">Q2</button><button class="chip" data-v="q7">Q7</button></div>
+  <select id="famSel"><option value="">ALL FAMILIES</option></select>
+  <input type="text" id="q" placeholder="filter…" style="width:150px">
+  <button class="btn" id="reset">Reset view</button>
+  <div class="sp"></div>
+  <span id="statsLine" style="font:600 10px var(--mono);color:var(--dim);letter-spacing:.08em"></span>
+</div>
+
+<div class="stats" id="footStats"></div>
+
+<div class="legend" id="legend"></div>
+
+<div class="panel" id="panel">
+  <span class="close" id="pclose">✕</span>
+  <div class="k" id="pId"></div><h2 id="pTitle"></h2>
+  <div id="pTags"></div>
+  <p class="desc" id="pDesc"></p>
+  <div class="rels" id="pRels"></div>
+  <div class="acts"><a class="btn" id="pDown" href="04_ATOM_LEDGER.html">Open in ledger →</a><a class="btn" href="02_WORLDVIEW_COMPARISON.html">Compare worldviews →</a></div>
+</div>
+
+<script src="atlas-data.js"></script>
+<script>
+(function(){
+'use strict';
+var D=window.ATLAS_DATA,NODES=D.nodes,EDGES=D.edges,PAL=window.ATLAS_PALETTE;
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var byId={};NODES.forEach(function(n){byId[n.id]=n});
+var adj={};EDGES.forEach(function(e){(adj[e.source]=adj[e.source]||[]).push(e);(adj[e.target]=adj[e.target]||[]).push(e)});
+
+/* ── state from query ── */
+var qs=new URLSearchParams(location.search);
+var state={domain:qs.get('domain')||'',q:qs.get('q')||'',root:qs.get('root')||'',search:''};
+function inRoot(n){return !state.root||n.id===state.root||n.id.indexOf(state.root+'_')===0}
+function vis(n){
+  if(!inRoot(n))return false;
+  if(state.domain&&n.domain!==state.domain)return false;
+  if(state.q&&n.q!==state.q)return false;
+  if(state.search){var h=(n.id+' '+n.label+' '+(n.desc||'')).toLowerCase();
+    if(h.indexOf(state.search)===-1)return false}
+  return true;
+}
+
+/* ── deterministic layout: roots on a golden spiral, children in orbit rings ── */
+var roots=NODES.filter(function(n){return n.type==='axiom'}).sort(function(a,b){return a.id<b.id?-1:1});
+var GA=2.39996323;
+var famOf={};
+roots.forEach(function(r,i){
+  var rad=180*Math.sqrt(i+1);
+  r.x=Math.cos(i*GA)*rad;r.y=Math.sin(i*GA)*rad;r.famIdx=i;
+  famOf[r.id]={root:r,kids:[],idx:i};
+});
+NODES.forEach(function(n){
+  if(n.x!==undefined)return;
+  var best=null;
+  for(var i=0;i<roots.length;i++){var r=roots[i];
+    if(n.id.indexOf(r.id+'_')===0&&(!best||r.id.length>best.id.length))best=r}
+  if(!best){n.x=(Math.random()-.5)*400;n.y=(Math.random()-.5)*400;return}
+  var f=famOf[best.id];f.kids.push(n);
+  var idx=f.kids.length-1,ring=104+Math.floor(idx/8)*56,ang=(idx%8)*GA+f.idx*.7;
+  n.x=best.x+Math.cos(ang)*ring;n.y=best.y+Math.sin(ang)*ring*.82;
+});
+
+/* ── view ── */
+var vw=0,vh=0,dpr=1,view={s:.5,tx:0,ty:0},hover=null,sel=null;
+function resize(){dpr=window.devicePixelRatio||1;vw=innerWidth;vh=innerHeight;cv.width=vw*dpr;cv.height=vh*dpr;cv.style.width=vw+'px';cv.style.height=vh+'px';draw()}
+addEventListener('resize',resize);
+function fit(){
+  var mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9,c=0;
+  NODES.forEach(function(n){if(!vis(n))return;mnx=Math.min(mnx,n.x);mny=Math.min(mny,n.y);mxx=Math.max(mxx,n.x);mxy=Math.max(mxy,n.y);c++});
+  if(!c){view={s:.5,tx:vw/2,ty:vh/2};return}
+  var pad=70,sx=(vw-pad*2)/Math.max(1,mxx-mnx),sy=(vh-pad*2-90)/Math.max(1,mxy-mny);
+  view.s=Math.min(sx,sy);view.tx=vw/2-(mnx+mxx)/2*view.s;view.ty=vh/2+30-(mny+mxy)/2*view.s;
+}
+function P(n){return[n.x*view.s+view.tx,n.y*view.s+view.ty]}
+
+/* ── edge glyph families ── */
+function glyph(t){t=t||'';
+  if(/threat|contradict|target/.test(t))return'✗';
+  if(/support|confirm|survive|valid|force|entail|ground|reinforce/.test(t))return'✚';
+  if(/map|analog|resonan|bridge|equivalent|inspire|instantiat/.test(t))return'⇄';
+  if(/derive|decompos|contain|include|has_|express/.test(t))return'▸';
+  if(/depend|enabl|motivat/.test(t))return'◆';
+  if(/test/.test(t))return'†';
+  return'·'}
+function edgeCol(t){return(PAL.EDGE&&PAL.EDGE[t])||'#5a6570'}
+
+/* ── node drawing ── */
+function shape(n,X,Y,r){
+  var c=(PAL.TYPE&&PAL.TYPE[n.type])||'#8a8d9b';
+  ctx.beginPath();
+  if(n.type==='axiom'){ctx.arc(X,Y,r,0,7);ctx.fillStyle='#0b0e12';ctx.fill();ctx.lineWidth=2.2;ctx.strokeStyle=c;ctx.stroke();
+    ctx.beginPath();ctx.arc(X,Y,r*0.45,0,7);ctx.fillStyle=c;ctx.fill();
+    if(n.q&&(PAL.Q&&PAL.Q[n.q])){ctx.beginPath();ctx.arc(X,Y,r+3.5,0,7);ctx.lineWidth=1.4;ctx.strokeStyle=PAL.Q[n.q];ctx.stroke()}
+    return}
+  if(n.type==='evidence'){ctx.moveTo(X,Y-r);ctx.lineTo(X+r,Y+r);ctx.lineTo(X-r,Y+r);ctx.closePath();ctx.fillStyle=c;ctx.fill();return}
+  if(n.type==='consequence'){ctx.moveTo(X,Y-r);ctx.lineTo(X+r,Y);ctx.lineTo(X,Y+r);ctx.lineTo(X-r,Y);ctx.closePath();ctx.fillStyle=c;ctx.fill();return}
+  if(n.type==='death'){ctx.arc(X,Y,r,0,7);ctx.fillStyle='#160b0b';ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle=c;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(X-r*.5,Y-r*.5);ctx.lineTo(X+r*.5,Y+r*.5);ctx.moveTo(X+r*.5,Y-r*.5);ctx.lineTo(X-r*.5,Y+r*.5);ctx.lineWidth=1.6;ctx.stroke();return}
+  if(n.type==='survival'){ctx.moveTo(X,Y-r);ctx.lineTo(X+r*.28,Y-r*.28);ctx.lineTo(X+r,Y);ctx.lineTo(X+r*.28,Y+r*.28);ctx.lineTo(X,Y+r);ctx.lineTo(X-r*.28,Y+r*.28);ctx.lineTo(X-r,Y);ctx.lineTo(X-r*.28,Y-r*.28);ctx.closePath();ctx.fillStyle=c;ctx.fill();return}
+  if(n.type==='formula'||n.type==='pair'){ctx.rect(X-r,Y-r,r*2,r*2);ctx.fillStyle=c;ctx.fill();return}
+  ctx.arc(X,Y,r,0,7);ctx.fillStyle=c;ctx.fill();
+}
+function halo(n,X,Y,r){
+  if(n.domain==='bridge'){ctx.beginPath();ctx.arc(X,Y,r+5,0,7);ctx.lineWidth=1.2;ctx.strokeStyle='rgba(109,179,232,.75)';ctx.stroke()}
+  else if(n.domain==='adversarial'){ctx.beginPath();ctx.arc(X,Y,r+5,0,7);ctx.lineWidth=1.2;ctx.strokeStyle='rgba(224,92,92,.8)';ctx.stroke()}
+}
+
+/* ── draw ── */
+var visCache=[],visMap={};
+function recompute(){visCache=[];visMap={};NODES.forEach(function(n){if(vis(n)){visCache.push(n);visMap[n.id]=1}})}
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#07090b';ctx.fillRect(0,0,vw,vh);
+  // edges
+  var z=view.s;
+  EDGES.forEach(function(e){
+    var a=byId[e.source],b=byId[e.target];if(!a||!b)return;
+    var A=P(a),B=P(b);
+    var on=visMap[e.source]&&visMap[e.target];
+    var mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;
+    var dx=B[0]-A[0],dy=B[1]-A[1],len=Math.sqrt(dx*dx+dy*dy)||1;
+    var bow=Math.min(14,len*0.06),nx=-dy/len*bow,ny=dx/len*bow;
+    var col=edgeCol(e.type);
+    ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.quadraticCurveTo(mx+nx,my+ny,B[0],B[1]);
+    ctx.strokeStyle=col;ctx.globalAlpha=on?(hover||sel?0.34:0.2):0.03;
+    ctx.lineWidth=(e.type==='maps_to')?1:1.5;ctx.stroke();
+    // hieroglyph on the edge
+    if(on&&len>34){var g=glyph(e.type);
+      ctx.globalAlpha=hover||sel?0.95:0.7;
+      ctx.font='12px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle=col;ctx.fillText(g,mx+nx,my+ny)}
+  });
+  // nodes
+  visCache.forEach(function(n){
+    var xy=P(n),X=xy[0],Y=xy[1];
+    if(X<-30||Y<-30||X>vw+30||Y>vh+30)return;
+    var isH=hover===n,isS=sel===n,nb=false;
+    if(hover&&adj[hover.id]){nb=adj[hover.id].some(function(e){return e.source===n.id||e.target===n.id})}
+    var dim=(hover||sel)&&!isH&&!isS&&!nb;
+    var r=(n.type==='axiom'?9:4.5)*(isH||isS?1.5:1);
+    ctx.globalAlpha=dim?0.18:1;
+    halo(n,X,Y,r);shape(n,X,Y,r);
+    if(isH||isS){ctx.beginPath();ctx.arc(X,Y,r+6,0,7);ctx.lineWidth=1.2;ctx.strokeStyle='#e8cf8a';ctx.stroke()}
+    if(n.type==='axiom'&&z>0.5||isH||isS||(z>1.15&&n.type!=='axiom')){
+      ctx.font=(isH||isS?'600 21px':'19px')+' ui-monospace,monospace';ctx.textAlign='center';ctx.textBaseline='top';
+      ctx.fillStyle=dim?'#3a424b':(isH||isS?'#ece7dc':'#aab3bd');
+      ctx.fillText(n.label,X,Y+r+7,240)}
+  });
+  ctx.globalAlpha=1;
+}
+
+/* ── interaction ── */
+var drag=null,moved=0;
+cv.addEventListener('mousedown',function(e){drag={x:e.clientX,y:e.clientY,tx:view.tx,ty:view.ty};moved=0;cv.classList.add('drag')});
+function hit(mx,my){var best=null,bd=14;
+  for(var i=0;i<visCache.length;i++){var n=visCache[i],xy=P(n),dx=xy[0]-mx,dy=xy[1]-my,d=Math.sqrt(dx*dx+dy*dy);
+    var rr=(n.type==='axiom'?12:9);if(d<Math.max(bd,rr)&&d<bd+rr){best=n;bd=d}}
+  return best}
+addEventListener('mousemove',function(e){
+  if(drag){var dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);
+    if(moved>4){view.tx=drag.tx+dx;view.ty=drag.ty+dy;draw()}return}
+  var best=hit(e.clientX,e.clientY);
+  if(best!==hover){hover=best;cv.style.cursor=best?'pointer':'grab';draw()}
+});
+addEventListener('mouseup',function(e){
+  cv.classList.remove('drag');
+  if(drag&&moved<=4){ // click — hit-test directly, don't rely on hover
+    var best=hit(e.clientX,e.clientY);
+    if(best)select(best);else{sel=null;panel.classList.remove('open')}
+    draw()}
+  drag=null});
+cv.addEventListener('wheel',function(e){e.preventDefault();
+  var k=e.deltaY<0?1.12:1/1.12,ns=Math.min(4,Math.max(0.08,view.s*k));
+  var mx=e.clientX,my=e.clientY;
+  view.tx=mx-(mx-view.tx)*ns/view.s;view.ty=my-(my-view.ty)*ns/view.s;view.s=ns;draw()},{passive:false});
+
+/* ── detail panel ── */
+var panel=document.getElementById('panel');
+function select(n){
+  sel=n;panel.classList.add('open');
+  document.getElementById('pId').textContent=n.id;
+  document.getElementById('pTitle').textContent=n.label;
+  document.getElementById('pTags').innerHTML=
+    '<span class="tag">'+n.type+'</span><span class="tag">'+(n.domain||'—')+'</span><span class="tag">'+(n.q||'—')+'</span>'+
+    (n.score!==undefined?'<span class="tag">score '+(+n.score).toFixed(3)+'</span>':'');
+  document.getElementById('pDesc').textContent=n.desc||'';
+  var out=[],inn=[];
+  (adj[n.id]||[]).forEach(function(e){
+    if(e.source===n.id&&out.length<14){var t=byId[e.target];if(t)out.push('<a data-id="'+t.id+'">▸ '+e.type+' → '+t.label.slice(0,44)+'</a>')}
+    else if(e.target===n.id&&inn.length<14){var s=byId[e.source];if(s)inn.push('<a data-id="'+s.id+'">'+s.label.slice(0,44)+' → '+e.type+'</a>')}});
+  document.getElementById('pRels').innerHTML=(inn.length?'<div><b style="color:var(--gold)">IN</b><br>'+inn.join('<br>')+'</div>':'<div></div>')
+    +(out.length?'<div><b style="color:var(--gold)">OUT</b><br>'+out.join('<br>')+'</div>':'<div></div>');
+  Array.prototype.forEach.call(document.querySelectorAll('#pRels a'),function(a){
+    a.addEventListener('click',function(){var t=byId[a.dataset.id];if(t)select(t)})});
+}
+document.getElementById('pclose').addEventListener('click',function(){sel=null;panel.classList.remove('open');draw()});
+
+/* ── controls ── */
+function wireChips(id,key){document.querySelectorAll('#'+id+' .chip').forEach(function(b){
+  if(b.dataset.v===state[key]){document.querySelectorAll('#'+id+' .chip').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}
+  b.addEventListener('click',function(){
+    document.querySelectorAll('#'+id+' .chip').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+    state[key]=b.dataset.v;recompute();fit();sel=null;panel.classList.remove('open');stats();draw()})})}
+wireChips('domChips','domain');wireChips('qChips','q');
+var famSel=document.getElementById('famSel');
+roots.forEach(function(r){famSel.add(new Option(r.label,r.id))});
+famSel.value=state.root;
+famSel.addEventListener('change',function(){state.root=famSel.value;recompute();fit();sel=null;panel.classList.remove('open');stats();draw()});
+var qt=document.getElementById('q');
+qt.addEventListener('input',function(){state.search=qt.value.trim().toLowerCase();recompute();stats();draw()});
+document.getElementById('reset').addEventListener('click',function(){state.domain='';state.q='';state.root='';state.search='';qt.value='';
+  document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c.dataset.v==='')});
+  famSel.value='';recompute();fit();stats();draw()});
+function stats(){
+  var e=EDGES.filter(function(x){return visMap[x.source]&&visMap[x.target]}).length;
+  document.getElementById('statsLine').textContent=visCache.length+' / '+NODES.length+' nodes · '+e+' edges';
+  document.getElementById('footStats').textContent='canvas · no dependencies · drag pan · wheel zoom · click a node';
+}
+
+/* legend */
+(function(){
+  var lg=document.getElementById('legend');
+  var html='<div class="lbar"><span class="ltag">LEGEND</span>'
+    +'<button class="lbtn" id="lgMove" title="move to other side">⇄</button>'
+    +'<button class="lbtn" id="lgMin" title="collapse">–</button></div><div class="lbody">';
+  Object.keys(PAL.TYPE).forEach(function(k){html+='<div class="t"><span class="d" style="background:'+PAL.TYPE[k]+'"></span>'+k+'</div>'});
+  html+='<hr><div style="color:var(--gold);letter-spacing:.16em;margin-bottom:5px">EDGE GLYPHS</div>';
+  [['✚','supports / confirms / forces'],['✗','threatens / contradicts'],['⇄','maps_to / analogy / bridges'],['▸','derives / contains / grounds'],['◆','depends / enables'],['†','tests']].forEach(function(g){
+    html+='<div class="t"><span style="width:13px;text-align:center;color:var(--gold);font-size:14px">'+g[0]+'</span>'+g[1]+'</div>'});
+  html+='</div>';
+  lg.innerHTML=html;
+  document.getElementById('lgMove').addEventListener('click',function(){lg.classList.toggle('left')});
+  document.getElementById('lgMin').addEventListener('click',function(){
+    lg.classList.toggle('min');
+    document.getElementById('lgMin').textContent=lg.classList.contains('min')?'+':'–'});
+})();
+
+/* boot */
+recompute();resize();fit();stats();draw();
+setTimeout(draw,60);
+})();
+</script>
+</body></html>

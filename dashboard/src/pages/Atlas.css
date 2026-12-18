@@ -1,0 +1,44 @@
+.ta{--g:#e2bc7b;--line:#283540;--blue:#8bd1cb;--mut:#9daebf;max-width:970px;margin:0 auto;padding:4px 3% 26px;color:#eeeae0;font:16px/1.5 "Inter",system-ui,sans-serif;overflow-wrap:anywhere}
+.ta *{box-sizing:border-box}
+.ta a,.ta button,.ta input,.ta select{color:inherit;font:inherit;background:none;border:0;text-decoration:none;cursor:pointer;padding:0}
+.ta a,.ta .ta-bar button,.ta-page button{font-size:14px;color:var(--g)}
+.ta a:hover,.ta .ta-bar button:hover{text-decoration:underline}
+.ta header,.ta-bar,.ta-page,.ta-hero,.ta form,.ta-tags,.ta-select{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ta header{border-bottom:1px solid var(--line);padding:12px 0 18px}
+.ta header button,.ta small,.ta footer,.ta label{color:var(--blue);font:11px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:1.4px}
+.ta header i{display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:var(--g);margin-right:8px}
+.ta h1,.ta h2,.ta p{margin:0}
+.ta h1{font:400 clamp(34px,4.3vw,57px)/1.04 Georgia,serif;letter-spacing:-.035em;margin:26px 0 12px}
+.ta h2{font:400 23px Georgia,serif;margin:24px 0 14px}
+.ta p,.ta-tools span{color:var(--mut);font-size:15px;line-height:1.6;margin:10px 0}
+.ta-hero{background:radial-gradient(ellipse at 85% 50%,#1b343a77,transparent 47%);padding:8px 0 14px}
+.ta-mark{width:25%;margin:1% 4% 0 0}
+.ta form{background:#111c26;border:1px solid #35434e;border-radius:12px;padding:7px 7px 7px 18px;flex-wrap:nowrap;margin-top:10px}
+.ta input{cursor:text;flex:1;min-width:0}
+.ta form button{background:var(--g);padding:11px 17px;font-weight:600;font-size:14px;color:#15202a;border-radius:7px}
+.ta-tags,.ta-select{justify-content:flex-start;gap:8px;margin:16px 0 25px}
+.ta .ta-tags button,.ta select{border:1px solid #364450;padding:6px 13px;border-radius:20px;color:#ccdadf;font-size:13px}
+.ta select{display:block;margin:5px 0;background:#16222d;border-radius:6px;max-width:100%}
+.ta-list button,.ta-tree button{width:100%;display:grid;grid-template-columns:22% 1fr 20px;gap:12px;text-align:left;align-items:center;border-top:1px solid var(--line);padding:17px 9px}
+.ta-list b,.ta-tree b{font-size:16px;font-weight:500}
+.ta-list span,.ta-tree span{color:var(--g)}
+.ta-list button:hover,.ta-tree button:hover,.ta button[aria-pressed=true],.ta .ta-tags button:hover,.ta-tools button:hover{background:#182632;border-color:var(--blue)}
+.ta .ta-bar{margin:20px 0 14px}
+.ta-bar h2{margin:0}
+.ta-page{padding:14px 0;color:var(--mut);font-size:13px}
+.ta-page button:disabled{opacity:.35;cursor:default}
+.ta article{border-left:2px solid var(--g);background:linear-gradient(115deg,#192531,#111923);padding:24px;border-radius:0 14px 14px 0}
+.ta article h1{font-size:36px;margin:10px 0}
+.ta article p{font-size:17px;color:#ccd7dd}
+.ta article .ta-tags{margin-bottom:0}
+.ta-tree{margin-left:18px;padding-left:22px;border-left:1px solid #49646a}
+.ta-tree button{position:relative;background:#111922;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.ta-tree button:before{content:'';position:absolute;width:22px;height:1px;background:#49646a;left:-23px}
+.ta-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.ta-tools button{border:1px solid var(--line);border-radius:10px;text-align:left;background:#131d27;padding:14px}
+.ta-tools b{display:block;font-size:17px;font-weight:550}
+.ta-tools span{display:block;font-size:13px;margin:3px 0}
+.ta iframe{border:1px solid var(--line);border-radius:10px;width:100%;height:78vh;background:#0a1019}
+.ta footer{margin-top:28px;padding:15px 0;border-top:1px solid var(--line);color:var(--mut);letter-spacing:.6px}
+.ta :focus-visible{outline:2px solid var(--g);outline-offset:3px}
+@media(max-width:760px){.ta-mark{display:none}.ta-tools{grid-template-columns:repeat(2,1fr)}.ta-list button,.ta-tree button{grid-template-columns:1fr 20px;gap:4px}.ta-list small,.ta-tree small{grid-column:1/-1}.ta header button{font-size:10px;letter-spacing:.6px}.ta form button{padding:10px}.ta{padding:0 0 20px}.ta header{gap:6px}.ta header a{font-size:12px}.ta form{padding-left:9px;gap:4px}.ta input{font-size:14px}}

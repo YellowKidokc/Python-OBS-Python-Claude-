@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App Intake — File Intelligence Hub</title>
+<link rel="stylesheet" href="/atlas/atlas-shell.css">
+<style>
+  .shell{max-width:1040px;margin:0 auto;padding:44px 26px 80px}
+  .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:22px}
+  .app{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;text-decoration:none;color:var(--txt);
+    background:linear-gradient(160deg,var(--p2),var(--p));border:1px solid var(--line);border-radius:12px;padding:16px;transition:.15s}
+  .app:hover{border-color:rgba(212,168,83,.55);transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+  .app .sigil{width:44px;height:44px;border:1px solid rgba(212,168,83,.4);border-radius:10px;display:grid;place-items:center;
+    font:20px var(--serif);color:var(--gold);background:rgba(212,168,83,.06)}
+  .app h2{font:19px var(--serif);margin:0 0 3px}
+  .app p{margin:0;font-size:12px;color:var(--mut);line-height:1.45}
+  .app .st{float:right;font:700 8.5px var(--mono);letter-spacing:.1em;border-radius:5px;padding:3px 8px;border:1px solid;text-transform:uppercase}
+  .app .st.t{color:var(--green);border-color:rgba(62,207,155,.5)}
+  .app .st.u{color:var(--amber);border-color:rgba(212,168,83,.5)}
+  .app .src{font:600 9px var(--mono);color:var(--dim);letter-spacing:.06em;margin-top:5px;text-transform:uppercase}
+  .howto{margin-top:30px;border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:linear-gradient(165deg,var(--p2),var(--p))}
+  .howto ol{margin:8px 0 0 18px;padding:0;font-size:12.5px;color:var(--mut);line-height:1.7}
+  .howto code{color:var(--gold2);font-family:var(--mono);font-size:11px}
+</style></head>
+<body>
+<div class="gframe"><i class="tl">⌂</i><i class="tr">⌂</i><i class="bl">⌂</i><i class="br">⌂</i></div>
+<main class="shell">
+  <a class="k" style="text-decoration:none" href="/">← FILE INTELLIGENCE HUB</a>
+  <h1>App Intake</h1>
+  <p class="sub">Tested apps from <b>Obsidian/.APP</b>, served by this hub. Drop an app folder into <code style="font-family:var(--mono)">public/apps/</code>, add one line to <code style="font-family:var(--mono)">apps.json</code>, and it appears here. When an app has proven itself, archive its source to <b>ZZZ DONE</b> on the share — this page only holds the live copy.</p>
+
+  <section class="apps" id="apps"><p style="color:var(--dim);font-family:var(--mono);font-size:12px">loading manifest…</p></section>
+
+  <section class="howto">
+    <div class="k">The rhythm</div>
+    <ol>
+      <li><b>Test</b> the app in its home on the share (<code>\\192.168.2.50\h_hp\Obsidian\.APP\</code>).</li>
+      <li><b>Copy</b> the working app into <code>FIS-GUI\public\apps\&lt;name&gt;\</code>.</li>
+      <li><b>Register</b> one entry in <code>public\apps\apps.json</code> — name, sigil, one-line desc, path.</li>
+      <li><b>Open</b> it from this page. Works? Mark <code>"tested": true</code>.</li>
+      <li><b>Archive</b> the source to <code>ZZZ DONE</code> when you want it out of the intake lane.</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+fetch('apps.json').then(function(r){return r.json()}).then(function(list){
+  var el=document.getElementById('apps');
+  el.innerHTML=list.map(function(a){
+    return '<a class="app" href="'+a.path+'" target="_blank" rel="noreferrer">'
+      +'<div class="sigil">'+a.sigil+'</div><div>'
+      +'<span class="st '+(a.tested?'t':'u')+'">'+(a.tested?'TESTED':'UNTESTED')+'</span>'
+      +'<h2>'+a.name+'</h2><p>'+a.desc+'</p>'
+      +(a.source?'<div class="src">source · '+a.source+'</div>':'')
+      +'</div></a>'}).join('');
+}).catch(function(){document.getElementById('apps').innerHTML='<p style="color:var(--red);font-family:var(--mono)">manifest missing — add public/apps/apps.json</p>'});
+</script>
+</body></html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>08 · Architecture — Vertical × Horizontal — Consilient Atlas</title>
+<link rel="stylesheet" href="atlas-shell.css">
+<style>
+  .shell{max-width:1200px;margin:0 auto;padding:40px 26px 90px}
+  .draft{margin:18px 0;border:1px solid #5a4c26;background:#14110a;border-radius:10px;padding:12px 14px;color:#c9bd8f;font-size:12px;line-height:1.55}
+  .draft strong{color:var(--gold2)}
+  table.arch{width:100%;border-collapse:collapse;margin-top:14px;font-size:12.5px}
+  table.arch th{font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding:10px 12px;border-bottom:1px solid var(--line2);text-align:left;background:rgba(212,168,83,.04)}
+  table.arch td{padding:0;border-bottom:1px solid rgba(43,53,70,.55);border-right:1px solid rgba(43,53,70,.4);vertical-align:top}
+  table.arch td.lvl{font:700 12px var(--serif);padding:14px 12px;color:var(--txt);background:rgba(212,168,83,.05);white-space:nowrap}
+  .cell{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--txt);padding:12px;cursor:pointer;font:12.5px/1.4 inherit;transition:.13s;min-height:52px}
+  .cell:hover{background:rgba(212,168,83,.08)}
+  .cell .t{font-weight:600}
+  .cell .s{display:block;margin-top:4px;font:600 8.5px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+  .cell.proposed .s{color:var(--amber)}
+  .cell.filed .s{color:var(--green)}
+  .cell.empty{color:var(--dim);cursor:default;font-style:italic}
+  .cell.empty .s{color:var(--red);font-style:normal}
+  .dynrow{display:grid;grid-template-columns:120px repeat(4,1fr);gap:8px;margin-top:10px}
+  .dyn{border:1px dashed rgba(212,168,83,.4);border-radius:10px;padding:12px;cursor:pointer;background:rgba(212,168,83,.03);transition:.13s;text-align:left;color:var(--txt);font:inherit}
+  .dyn:hover{background:rgba(212,168,83,.08)}
+  .dyn b{display:block;font:700 12px var(--serif)}
+  .dyn span{display:block;font-size:11px;color:var(--mut);margin-top:4px;line-height:1.45}
+  .dyn .s{display:block;margin-top:6px;font:600 8.5px var(--mono);letter-spacing:.08em;color:var(--amber);text-transform:uppercase}
+  .circle{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .cstep{border:1px solid var(--line2);border-radius:999px;padding:8px 16px;font:600 11.5px var(--mono);color:var(--txt);background:var(--p2);cursor:pointer;transition:.13s}
+  .cstep:hover{border-color:var(--gold)}
+  .cstep.fruit{border-color:rgba(212,168,83,.6);color:var(--gold);background:rgba(212,168,83,.08)}
+  .carrow{color:var(--dim);font-size:14px}
+  .sec{margin-top:34px}
+  .sec h2{font:22px var(--serif);margin:0 0 4px}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .panel2{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:linear-gradient(160deg,var(--p2),var(--p));font-size:12px;color:var(--mut);line-height:1.55}
+  .panel2 table{width:100%;border-collapse:collapse;font-size:11.5px}
+  .panel2 th{font:700 9px var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase;text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+  .panel2 td{padding:6px 8px;border-bottom:1px solid rgba(43,53,70,.5);vertical-align:top}
+  .frow{border-left:3px solid var(--red);padding:8px 12px;margin:8px 0;background:rgba(216,107,112,.04);border-radius:0 8px 8px 0}
+  .frow b{font:700 10px var(--mono);color:var(--red);letter-spacing:.06em}
+  .frow p{margin:4px 0 0;font-size:12px;color:var(--mut);line-height:1.5}
+  .drawer{position:fixed;top:0;right:0;height:100vh;width:min(460px,94vw);z-index:60;background:linear-gradient(180deg,#10141b,#0a0d12);
+    border-left:1px solid var(--line2);box-shadow:-18px 0 50px rgba(0,0,0,.55);padding:22px 24px;overflow-y:auto;display:none}
+  .drawer.open{display:block}
+  .drawer .k2{font:700 9px var(--mono);letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+  .drawer h2{font:22px var(--serif);margin:4px 0 8px}
+  .drawer .tag{display:inline-block;border:1px solid var(--line2);border-radius:6px;padding:2px 8px;font:700 9px var(--mono);letter-spacing:.08em;color:var(--mut);margin:0 6px 6px 0;text-transform:uppercase}
+  .drawer .tag.warn{color:var(--amber);border-color:rgba(212,168,83,.5)}
+  .drawer .tag.ok{color:var(--green);border-color:rgba(62,207,155,.5)}
+  .drawer p{font-size:12.5px;color:#c9cdd4;line-height:1.55}
+  .drawer .rels{font:11px var(--mono);color:var(--mut);margin-top:10px;border-top:1px solid var(--line);padding-top:10px;line-height:1.7}
+  .drawer .close{position:absolute;top:14px;right:16px;cursor:pointer;color:var(--dim);font:16px var(--mono)}
+  .drawer .close:hover{color:var(--gold)}
+  .legend2{display:flex;gap:14px;flex-wrap:wrap;font:600 9.5px var(--mono);letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-top:10px}
+  .legend2 i{font-style:normal;margin-right:4px}
+  @media(max-width:900px){.twocol{grid-template-columns:1fr}.dynrow{grid-template-columns:1fr 1fr}}
+</style></head>
+<body>
+<div class="gframe"><i class="tl">⌬</i><i class="tr">⌬</i><i class="bl">⌬</i><i class="br">⌬</i></div>
+<main class="shell">
+  <a class="k" style="text-decoration:none" href="index.html">← ATLAS</a>
+  <h1>08 · Architecture — the Vertical Spine × the Horizontal Bridges</h1>
+  <p class="sub">One comparison surface for the whole program: each <b>level of reality</b> (rows) read across every <b>framework</b> we speak — ORBITS, information theory, light, the Master Equation, theology (columns). The vertical establishes the <em>structure of reality</em>; the horizontal establishes <em>structural correspondence across domains</em>. Different jobs. Click any cell to see what would prove it — and what we actually have.</p>
+  <div class="draft"><strong>CANDIDATE_DRAFT — David rules.</strong> Distinction authored by GPT-62 in the Grace conversation · review additions by kimi-code (states/dynamics split, receipt types) · filed 2026-12-16 · source: <code>breakout-architecture\18_ARCHITECTURE_VERTICAL_HORIZONTAL_2026-12-16.md</code>. House rule: this table is <em>generated from bridge records, never hand-drawn</em> — every cell below carries its evidentiary status; <strong>an empty cell is data (“no bridge filed”), never an apology.</strong></div>
+
+  <div class="legend2">
+    <span><i style="color:var(--green)">●</i> filed vocabulary</span>
+    <span><i style="color:var(--amber)">●</i> candidate connection — mathematical equivalence to be established</span>
+    <span><i style="color:var(--red)">●</i> no bridge filed — open research</span>
+  </div>
+  <div id="matrix"></div>
+
+  <section class="sec">
+    <h2>Dynamics — bridge-columns, <em>not</em> levels</h2>
+    <p class="sub" style="margin:0">Agency, sin, grace and salvation are <b>dynamics across the levels</b>, not additional rows — the spine lists states (what obtains), and these are what happens on it. That is why sin is not a level: privation cannot be a load-bearing condition of reality, and necessary grace would not be grace.</p>
+    <div class="dynrow" id="dynamics"></div>
+  </section>
+
+  <section class="sec">
+    <h2>The Circle — the story on the spine</h2>
+    <p class="sub" style="margin:0"><em>Exitus et reditus</em> — the structure of Aquinas's <i>Summa</i>, played on the spine. The spine says what must be true for the story to be possible; the circle says what happened. The Fruits take their station between restoration and glory.</p>
+    <div class="circle" id="circle"></div>
+  </section>
+
+  <section class="sec twocol">
+    <div class="panel2">
+      <h2 style="font:18px var(--serif);margin:0 0 8px">Bridge classes — what proves what</h2>
+      <table id="bclasses"></table>
+    </div>
+    <div class="panel2">
+      <h2 style="font:18px var(--serif);margin:0 0 8px">Failure log — the failures are the data</h2>
+      <div id="flog"></div>
+    </div>
+  </section>
+
+  <div class="note"><strong>Read this table honestly.</strong> Most cells are <em>candidate connections</em> — correspondences proposed, mathematical equivalence not yet established. The Master Equation column is thinnest at the base (Identity and Order have no filed term); the spine’s level order past Causality is unsettled and may be a partial order, not a chain (F-003); and every horizontal correspondence must never substitute for a vertical derivation. Nothing here is canon until David rules.</div>
+</main>
+
+<div class="drawer" id="drawer"><span class="close" id="dclose">✕</span><div id="dbody"></div></div>
+
+<script>
+/* ARCHITECTURE DATA — generated from breakout-architecture file 18 + the 17 review.
+   status: filed (native vocabulary of that framework) · proposed (candidate, equivalence owed) · empty (no bridge filed) */
+var LEVELS=['Identity','Order','Relation','Information','Causality','Finitude'];
+var COLS=[
+ {id:'orbits',name:'ORBITS',note:'the joint descriptive language of the whole architecture — not the spine itself'},
+ {id:'it',name:'Information theory'},
+ {id:'light',name:'Light'},
+ {id:'me',name:'Master Equation'},
+ {id:'theo',name:'Theology'}];
+/* [level][col] → cell */
+var CELLS={
+ Identity:{orbits:{t:'State',s:'filed'},it:{t:'Symbol distinction',s:'filed'},light:{t:null,s:'empty',note:'no bridge filed'},me:{t:null,s:'empty',note:'no filed term at the base'},theo:{t:'God IS',s:'filed',note:'Level 0 stands ABOVE the spine — the one paid root, never a member of what it grounds'}},
+ Order:{orbits:{t:'Invariant',s:'filed'},it:{t:'Coding rules',s:'filed'},light:{t:'Symmetry',s:'proposed'},me:{t:'Constraints',s:'proposed'},theo:{t:'Faithfulness',s:'filed',note:'Logos; regularity, lawfulness'}},
+ Relation:{orbits:{t:'RELATE',s:'filed'},it:{t:'Channel',s:'filed'},light:{t:'Field interaction',s:'proposed'},me:{t:'Coupling',s:'proposed',note:'P3.1 needs a coupling witness — of 256 two-bit deterministic laws, 16 are uncoupled (F-GPT-ARC1)'},theo:{t:'Communion',s:'proposed',note:'Perichoresis → causal connection'}},
+ Information:{orbits:{t:'READOUT',s:'filed',note:'OUTPUT is a READOUT mode, not a peer operation — eleven first-order ops + COMPOSE (ruling candidate)'},it:{t:'Shannon capacity',s:'filed'},light:{t:'Signal transmission',s:'proposed'},me:{t:'Information terms',s:'proposed'},theo:{t:'Revelation',s:'proposed',note:'Truth → signal, record'}},
+ Causality:{orbits:{t:'Transition',s:'filed'},it:{t:'Transmission delay',s:'proposed'},light:{t:'Light cone',s:'proposed'},me:{t:'Dynamics',s:'proposed'},theo:{t:'Consequence',s:'proposed',note:'In God: none filed — the level-5 “In God” cell is itself open'}},
+ Finitude:{orbits:{t:'Boundary',s:'filed'},it:{t:'Channel limits',s:'proposed'},light:{t:'Causal reach',s:'proposed'},me:{t:'Bounds',s:'proposed'},theo:{t:'Creaturehood',s:'filed',note:'The hinge: God is unbounded; every created thing is bounded. The finitude example — one proposition read through five independent routes — is the template for a consilience argument.'}}};
+var DYNS=[
+ {id:'agency',t:'Agency',d:'Free selection — a created capacity, not a state of the levels.',rel:'Blind Keystone runs converge here: persons 5/5 agency (F-004/F-006).'},
+ {id:'sin',t:'Sin',d:'Departure · noise · drift — privation, not a load-bearing level.',rel:'Entropy-wages line (ISO-009) is filed at C-ungraded in the registry.'},
+ {id:'grace',t:'Grace',d:'Restoration · error-correction · the grace-term — never bounded, never necessary.',rel:'ISO-038 Decay↔Restoring Grace graded C7 (reproduced 2026-12-16). Grace-as-reset, not undo.'},
+ {id:'salvation',t:'Salvation',d:'State transition · regime change · justification.',rel:'Salvation latch theorems filed in the ledger (MasterEquationV4).'}];
+var CIRCLE=[
+ {t:'creation',rel:'Spine postconditions are its preconditions — the circle is built ON the spine.'},
+ {t:'departure (sin)'},
+ {t:'call'},
+ {t:'return (grace)'},
+ {t:'restoration (salvation)'},
+ {t:'fruit',fruit:true,rel:'TheophysicsFruits.lean — filed PROSE, cherry-picking penalty, receipt missing — and now diagnosed (2026-12-17 pilot): repeatable but non-discriminating, quarantined. The Fruits are the circle’s evidence, not a spine level: character as the observable of return.'},
+ {t:'glory'}];
+var BCLASS=[['Analogy','Conceptual resemblance','the label itself'],
+ ['Structural correspondence','Shared organizational features','declared mapping + loss register (F01)'],
+ ['Homomorphism','Specified structure preserved','commuting-diagram check'],
+ ['Isomorphism','Reversible structure-preserving map','inverse exhibited; ORBITS Iso pattern'],
+ ['Dynamical conjugacy','Equivalent evolution under change of representation','h∘f = g∘h receipt (Orbits.lean family)'],
+ ['Independent empirical confirmation','Separate observations support a prediction','pre-registered PREDICTION row, date-stamped']];
+var FLOG=[['F-001','Claude','The spiritual circle’s relation to the spine (dual / adjoint / fiber / shared-node cycle) is undecided — build it and let the structure force the answer.'],
+ ['F-002','Claude','“Everything from one axiom” did not survive unit 2 — creation is free (God IS cannot entail it); the gift bears the Giver’s character.'],
+ ['F-003','Claude / DeepSeek','The spine may not be a single chain — relation and information may condition each other; the real order may be a partial order (DAG), untested.'],
+ ['F-GPT-ARC1','GPT-62','P3.1 needs a coupling witness: of 256 two-bit deterministic laws, 16 are uncoupled, 4 even reversible (test enclosed).'],
+ ['F-004','Claude','Blind Keystone Test v1: the PERSONS pick was selected in 0 of 6 blind runs; runs converge on agency/sourcehood.'],
+ ['F-005','Claude','Blind test scoring too lenient — v2 needs strict two-judge scoring, decoy-only control, n=5.'],
+ ['F-006','Claude','Blind test v2 scored WORSE (0/25 open-condition same) — a wording error, not a ladder failure; blind runs still converge among themselves.']];
+
+var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
+var stName={filed:'filed',proposed:'candidate · equivalence owed',empty:'no bridge filed'};
+
+/* matrix */
+(function(){
+ var h='<table class="arch"><tr><th style="width:120px">Level ↓ · framework →</th>'+COLS.map(function(c){return '<th title="'+esc(c.note||'')+'">'+esc(c.name)+'</th>'}).join('')+'</tr>';
+ LEVELS.forEach(function(L){
+  h+='<tr><td class="lvl">'+esc(L)+'</td>'+COLS.map(function(c){
+   var cell=CELLS[L][c.id];
+   if(!cell.t)return '<td><div class="cell empty"><span class="t">—</span><span class="s">'+stName.empty+'</span></div></td>';
+   return '<td><button class="cell '+cell.s+'" data-l="'+esc(L)+'" data-c="'+c.id+'"><span class="t">'+esc(cell.t)+'</span><span class="s">'+stName[cell.s]+'</span></button></td>'}).join('')+'</tr>'});
+ h+='</table>';
+ document.getElementById('matrix').innerHTML=h;
+ document.querySelectorAll('.cell[data-l]').forEach(function(b){b.addEventListener('click',function(){openCell(b.dataset.l,b.dataset.c)})});
+})();
+/* dynamics */
+document.getElementById('dynamics').innerHTML=DYNS.map(function(d,i){
+ return '<button class="dyn" data-i="'+i+'"><b>'+esc(d.t)+'</b><span>'+esc(d.d)+'</span><span class="s">bridge-column · not a level</span></button>'}).join('');
+/* circle */
+document.getElementById('circle').innerHTML=CIRCLE.map(function(s,i){
+ return (i?'<span class="carrow">→</span>':'')+'<button class="cstep'+(s.fruit?' fruit':'')+'" data-i="'+i+'">'+esc(s.t)+'</button>'}).join('');
+/* bridge classes */
+document.getElementById('bclasses').innerHTML='<tr><th>Class</th><th>Establishes</th><th>Receipt</th></tr>'+BCLASS.map(function(r){return '<tr><td><b style="color:var(--gold2)">'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td><td style="font-family:var(--mono);font-size:10.5px">'+esc(r[2])+'</td></tr>'}).join('');
+/* failure log */
+document.getElementById('flog').innerHTML=FLOG.map(function(f){return '<div class="frow"><b>'+esc(f[0])+' · '+esc(f[1])+'</b><p>'+esc(f[2])+'</p></div>'}).join('');
+
+/* drawer */
+var drawer=document.getElementById('drawer'),dbody=document.getElementById('dbody');
+function show(html){dbody.innerHTML=html;drawer.classList.add('open')}
+document.getElementById('dclose').addEventListener('click',function(){drawer.classList.remove('open')});
+function openCell(L,cid){
+ var cell=CELLS[L][cid],col=COLS.filter(function(c){return c.id===cid})[0];
+ var proof={filed:'Native vocabulary of this framework — the term is how the framework names this level. File it as descriptive language, not as a verified bridge.',
+  proposed:'A candidate connection. To become a bridge it needs: a declared mapping (with loss register), a bridge class from the classification table, and its own receipt in the verification layer. Mathematical equivalence is still to be established.',
+  empty:'No bridge filed. This cell is open research — an empty cell is data.'}[cell.s];
+ show('<div class="k2">'+esc(col.name)+' × '+esc(L)+'</div>'
+  +'<h2>'+esc(cell.t)+'</h2>'
+  +'<span class="tag '+(cell.s==='filed'?'ok':cell.s==='proposed'?'warn':'')+'">'+stName[cell.s]+'</span>'
+  +'<span class="tag">level · '+esc(L)+'</span><span class="tag">framework · '+esc(col.name)+'</span>'
+  +(cell.note?'<p>'+esc(cell.note)+'</p>':'')
+  +'<p style="color:var(--gold2)"><b>What would prove it:</b> '+esc(proof)+'</p>'
+  +(cell.rel?'<div class="rels">RELATED RECORDS<br>'+esc(cell.rel)+'</div>':'')
+  +'<div class="rels">SOURCE · breakout-architecture\18_ARCHITECTURE_VERTICAL_HORIZONTAL_2026-12-16.md<br>STATUS · CANDIDATE_DRAFT — David rules</div>')}
+document.querySelectorAll('.dyn').forEach(function(b){b.addEventListener('click',function(){
+ var d=DYNS[+b.dataset.i];
+ show('<div class="k2">Dynamics · bridge-column</div><h2>'+esc(d.t)+'</h2>'
+  +'<span class="tag warn">candidate · equivalence owed</span><span class="tag">not a spine level</span>'
+  +'<p>'+esc(d.d)+'</p>'
+  +(d.rel?'<div class="rels">RELATED RECORDS<br>'+esc(d.rel)+'</div>':'')
+  +'<div class="rels">SOURCE · 18_ARCHITECTURE § Dynamics + 17_SYNTHESIS § Circle</div>')})});
+document.querySelectorAll('.cstep').forEach(function(b){b.addEventListener('click',function(){
+ var s=CIRCLE[+b.dataset.i];
+ show('<div class="k2">The Circle · exitus et reditus</div><h2>'+esc(s.t)+'</h2>'
+  +(s.fruit?'<span class="tag warn">the fruits station</span>':'')
+  +'<p>The circle is the story played on the spine: the spine states what must be true for the story to be possible; the circle states what happened. Sin, grace and salvation live here — never on the spine.</p>'
+  +(s.rel?'<div class="rels">'+esc(s.rel)+'</div>':'')
+  +'<div class="rels">SOURCE · 17_AXIOM_SPINE_REVIEW\07_SYNTHESIS § Circle</div>')})});
+</script>
+</body></html>

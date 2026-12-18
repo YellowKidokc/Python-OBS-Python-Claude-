@@ -1,0 +1,29 @@
+.research .v-grid .metric{display:block;text-align:left;background:var(--bg-panel);border-radius:13px;padding:14px 18px}
+.research .metric small{color:var(--text-muted)}
+.metric strong{color:var(--gold)}.metric:nth-child(2) strong{color:var(--cyan)}.metric:nth-child(3) strong{color:var(--blue)}.metric:last-child strong{color:var(--purple)}
+.research-body{display:grid;grid-template-columns:minmax(205px,24%) minmax(0,1fr);gap:20px}
+.research aside,.reading{border:1px solid var(--border-default);background:var(--bg-panel);padding:18px;border-radius:14px;min-width:0}
+.research aside{align-self:start;position:sticky;top:70px}
+.research aside input,.research aside select,.research textarea,.reading>input{width:100%;margin-bottom:10px}
+.term-list{max-height:55vh;overflow-y:auto;margin-top:10px}
+.research .term-list button{width:100%;border:1px solid transparent;text-align:left;justify-content:space-between;background:none;font-weight:400}
+.term-list span{color:var(--cyan)}
+.research button[aria-pressed=true]{background:var(--gold-dim);color:var(--gold)}
+.research .term-list button:hover{background:var(--bg-elevated)}
+.r-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.research .r-tabs button{padding:8px 12px;font-size:13px}
+.research .reading h2{font-size:26px}
+.reading h3{font:600 18px 'Space Grotesk',sans-serif;margin:18px 0 6px}
+.reading article{padding:18px 0;border-top:1px solid var(--border-default)}
+.reading p{line-height:1.65}.reading b{color:var(--text-primary)}
+.reading .meaning{font-size:17px;line-height:1.6;margin-top:12px}
+.reading .equation{padding:12px 16px;color:var(--cyan);background:var(--bg-sunken);border-left:3px solid var(--cyan);border-radius:5px}
+.research .reading article button{font-size:12px;padding:6px 10px}
+.compare{display:grid;grid-template-columns:32% minmax(0,1fr);gap:24px}
+.compare>div:first-child{position:sticky;top:80px;align-self:start}
+.audit-row{display:grid;grid-template-columns:minmax(130px,28%) 1fr 85px;gap:12px;align-items:center;padding:10px 0;font-size:14px}
+.audit-row div{background:var(--bg-sunken);height:10px}
+.audit-row i{display:block;height:100%;background:var(--cyan);border-radius:2px}
+.research textarea{padding:14px;min-height:290px;background:var(--bg-sunken);color:var(--text-primary);font:14px/1.6 'IBM Plex Mono',monospace;border-radius:8px;border:1px solid var(--border-default)}
+.research .version{display:block;margin-bottom:7px}
+@media(max-width:850px){.research-body,.compare{grid-template-columns:1fr}.research aside,.compare>div:first-child{position:static}.term-list{max-height:155px}}

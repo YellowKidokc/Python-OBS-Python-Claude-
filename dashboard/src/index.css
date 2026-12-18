@@ -1,0 +1,158 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* File Intelligence Hub - Dark Theme Design Tokens */
+    --bg-base: #0b0e14;
+    --bg-panel: #121722;
+    --bg-elevated: #171d2a;
+    --bg-sunken: #090c11;
+    --bg-overlay: rgba(11,14,20,0.85);
+
+    --border-default: #2a3347;
+    --border-subtle: #1e2535;
+    --border-hover: #3a455e;
+
+    --text-primary: #ebe7dd;
+    --text-muted: #9aa3b5;
+    --text-faint: #687285;
+    --text-inverse: #0b0e14;
+
+    --gold: #d9a441;
+    --gold-dim: rgba(217,164,65,0.2);
+    --gold-40: rgba(217,164,65,0.4);
+    --cyan: #5fb3ae;
+    --cyan-dim: rgba(95,179,174,0.13);
+    --green: #4ade80;
+    --green-dim: rgba(74,222,128,0.13);
+    --red: #f87171;
+    --red-dim: rgba(248,113,113,0.13);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.13);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.13);
+
+    /* shadcn overrides */
+    --background: 222 26% 6%;
+    --foreground: 40 20% 90%;
+    --card: 222 24% 10%;
+    --card-foreground: 40 20% 90%;
+    --popover: 222 24% 10%;
+    --popover-foreground: 40 20% 90%;
+    --primary: 42 65% 55%;
+    --primary-foreground: 222 26% 6%;
+    --secondary: 222 18% 13%;
+    --secondary-foreground: 40 20% 90%;
+    --muted: 222 18% 13%;
+    --muted-foreground: 220 12% 62%;
+    --accent: 222 18% 13%;
+    --accent-foreground: 40 20% 90%;
+    --destructive: 0 84% 71%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 22% 22%;
+    --input: 220 22% 22%;
+    --ring: 42 65% 55%;
+    --radius: 0.625rem;
+    --sidebar-background: 222 24% 10%;
+    --sidebar-foreground: 40 20% 90%;
+    --sidebar-primary: 42 65% 55%;
+    --sidebar-primary-foreground: 222 26% 6%;
+    --sidebar-accent: 222 18% 13%;
+    --sidebar-accent-foreground: 40 20% 90%;
+    --sidebar-border: 220 22% 22%;
+    --sidebar-ring: 42 65% 55%;
+  }
+
+  * {
+    @apply border-border-default;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle radial gradient background glow */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80vw;
+    height: 60vh;
+    background: radial-gradient(ellipse, rgba(217,164,65,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Scrollbar styling for dark theme */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-sunken);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-subtle);
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--border-hover);
+  }
+
+  /* Selection color */
+  ::selection {
+    background: rgba(217,164,65,0.3);
+    color: var(--text-primary);
+  }
+
+  /* Typography */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    line-height: 1.15;
+  }
+
+  /* Focus outline */
+  :focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card-base {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card-base:hover {
+    border-color: var(--border-hover);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+
+  .gold-border-left {
+    border-left: 3px solid var(--gold);
+  }
+
+  .shimmer-skeleton {
+    background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--bg-panel) 50%, var(--bg-elevated) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+}

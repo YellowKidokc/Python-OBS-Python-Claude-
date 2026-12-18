@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>The Consilient — Atlas of Independent Witnesses v0.4.2 (warrant × consilience)</title>
+<style>
+:root{
+  --bg:#0b0d12;--panel:#141923;--panel2:#1a2130;--line:#2b3546;--ink:#e9eef7;--mut:#8f9db2;--dim:#5f6c80;
+  --gold:#d9a94a;--cyan:#49b4e0;--green:#63c991;--amber:#d7a94b;--red:#d86b70;--blue:#76a7ff;--purple:#9c86ef;
+  --teal:#4ec9b0;--orange:#e0995a;--white:#f2f2f2;
+  --l1:#e8d78a;--l2:#9c86ef;--l3:#76a7ff;--l4:#63c991;--l5:#d86b70;
+  --shadow:0 16px 48px rgba(0,0,0,.38);
+  --mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  --sans:Inter,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+body{min-height:100vh;background-image:linear-gradient(rgba(73,180,224,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(73,180,224,.03) 1px,transparent 1px);background-size:28px 28px}
+button{font:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+
+.topbar{position:sticky;top:0;z-index:50;background:rgba(11,13,18,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.topbar-inner{max-width:1460px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.brand{font:700 12px/1.25 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.brand small{display:block;color:var(--dim);font-size:9px;margin-top:3px;letter-spacing:.1em}
+.controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--mut);padding:8px 13px;cursor:pointer;font:700 11px var(--mono);letter-spacing:.08em}
+.seg button.on{background:rgba(217,169,74,.14);color:var(--gold)}
+.pill{border:1px solid var(--line);background:var(--panel);color:var(--mut);border-radius:999px;padding:6px 11px;cursor:pointer;font:600 10px var(--mono);letter-spacing:.06em}
+.pill:hover{border-color:var(--cyan);color:var(--cyan)}
+.pill.on{border-color:var(--cyan);color:var(--cyan);background:rgba(73,180,224,.09)}
+.lane-group{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.lane-label{font:700 9px var(--mono);color:var(--dim);letter-spacing:.12em;margin-right:2px}
+
+.shell{max-width:1460px;margin:0 auto;padding:22px 20px 70px}
+
+/* ── LADDER PANEL (consilience + its explanation, the layers beneath it) ── */
+.ladder{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:18px;overflow:hidden}
+.ladder-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.ladder-title{font:700 9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.rungs{display:grid;grid-template-columns:64px repeat(12,1fr)}
+.rung{border:0;background:var(--panel);border-right:1px solid rgba(43,53,70,.55);padding:9px 4px 8px;cursor:pointer;text-align:center;color:var(--mut)}
+.rung:last-child{border-right:0}
+.rung:hover{background:rgba(73,180,224,.06)}
+.rung.on{background:rgba(73,180,224,.13);color:var(--cyan)}
+.rung.cur{box-shadow:inset 0 -3px 0 var(--gold)}
+.rung b{display:block;font:700 10px var(--mono)}
+.rung span{display:block;font:600 7.5px var(--mono);letter-spacing:.03em;margin-top:3px;color:var(--dim);text-transform:uppercase}
+.rung.on span{color:var(--cyan)}
+.rung.all b{color:var(--ink)}
+.layerrow{display:grid;grid-template-columns:64px repeat(5,1fr);border-top:1px solid var(--line);background:rgba(11,13,18,.5)}
+.lchip{border:0;background:transparent;border-right:1px solid rgba(43,53,70,.55);padding:8px 6px 9px;cursor:pointer;text-align:left;color:var(--mut)}
+.lchip:last-child{border-right:0}
+.lchip:hover{background:rgba(217,169,74,.05)}
+.lchip.on{background:rgba(217,169,74,.10)}
+.lchip b{display:block;font:700 10px var(--mono);color:var(--lk,var(--ink))}
+.lchip span{display:block;font:600 8px var(--mono);margin-top:2px;color:var(--dim)}
+.lchip em{display:block;font:600 italic 8.5px var(--sans);margin-top:2px;color:var(--mut)}
+.lall{font:700 10px var(--mono);color:var(--ink);align-self:center;text-align:center}
+.lk-1{--lk:var(--l1)}.lk-2{--lk:var(--l2)}.lk-3{--lk:var(--l3)}.lk-4{--lk:var(--l4)}.lk-5{--lk:var(--l5)}
+
+/* ── ATOM PANE ── */
+.pane{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:20px}
+.face{background:linear-gradient(145deg,#151b27,#10151e);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.face-head{padding:20px 22px 14px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:16px}
+.eyebrow{font:700 10px var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--gold)}
+.face h1{margin:7px 0 6px;font-size:22px;line-height:1.25}
+.claimline{font-size:14px;line-height:1.65;color:#d8dfeb}
+.badge{align-self:start;border-radius:9px;padding:9px 12px;font:700 11px var(--mono);white-space:nowrap;letter-spacing:.06em}
+.st-FLOOR{border:1px solid rgba(99,201,145,.5);background:rgba(99,201,145,.09);color:var(--green)}
+.st-VERIFIED{border:1px solid rgba(73,180,224,.5);background:rgba(73,180,224,.09);color:var(--cyan)}
+.st-DRAFT{border:1px solid rgba(215,169,75,.5);background:rgba(215,169,75,.09);color:var(--amber)}
+.st-PROSE{border:1px solid rgba(143,157,178,.4);background:rgba(143,157,178,.08);color:var(--mut)}
+.st-OPEN{border:1px solid rgba(224,153,90,.5);background:rgba(224,153,90,.09);color:var(--orange)}
+.warrant{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.marker{background:var(--panel);padding:9px 12px;min-height:56px}
+.mk{font:700 8.5px var(--mono);color:var(--dim);letter-spacing:.08em}
+.mv{font-size:12px;margin-top:4px;line-height:1.35;color:var(--ink)}
+.killrow{display:grid;grid-template-columns:1fr auto;gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.killbox{background:var(--panel);padding:10px 12px}
+.kv{font-size:12px;margin-top:4px;line-height:1.45;color:#cdd7e4;font-family:var(--mono)}
+.kflag{align-self:center;margin:8px 12px;border-radius:8px;padding:7px 11px;font:700 9.5px var(--mono);letter-spacing:.07em;white-space:nowrap}
+.kflag.ok{border:1px solid rgba(99,201,145,.5);color:var(--green);background:rgba(99,201,145,.08)}
+.kflag.bad{border:1px solid rgba(216,107,112,.55);color:var(--red);background:rgba(216,107,112,.09)}
+.weight{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);background:rgba(217,169,74,.05)}
+.weight .wl{font:700 8.5px var(--mono);letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.weight .wn{font:700 16px var(--mono);color:var(--gold)}
+.weight .wf{font:600 10px var(--mono);color:var(--mut)}
+.turn{width:100%;border:0;background:linear-gradient(90deg,rgba(217,169,74,.07),rgba(73,180,224,.05));color:var(--gold);padding:13px;cursor:pointer;font:700 11px var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.turn:hover{background:rgba(217,169,74,.11)}
+.turn-back{display:none;border-color:rgba(217,169,74,.5);color:var(--gold)}
+.pane.flipped .turn-back{display:inline-block}
+
+.graph-panel{border:1px solid var(--line);border-radius:16px;background:rgba(15,20,29,.9);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.graph-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.graph-title{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.legend{display:flex;gap:9px;flex-wrap:wrap;font:600 9px var(--mono);color:var(--mut)}
+.lg{display:flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.hollow{background:transparent;border:2px solid var(--green);width:6px;height:6px}
+.stage{position:relative;height:330px}
+.pane.flipped{grid-template-columns:1fr}
+.pane.flipped .face{display:none}
+.pane.flipped .stage{height:480px}
+svg.edges{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.edge{fill:none;stroke:#66758b;stroke-width:1.4;opacity:.45}
+.edge.bad{stroke:var(--red);stroke-dasharray:6 5;opacity:.6}
+.edge.belief{stroke:var(--l5);stroke-dasharray:3 4;opacity:.55}
+.edge-label{font:600 9px var(--mono);fill:var(--dim);letter-spacing:.04em}
+.gnode{position:absolute;z-index:3;width:170px;padding:8px 10px;border-radius:11px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--k,var(--cyan));box-shadow:0 7px 18px rgba(0,0,0,.25);transform:translate(-50%,-50%)}
+.gnode.link{cursor:pointer}
+.gnode.link:hover{border-color:var(--gold)}
+.gnode .nid{font:700 9px var(--mono);letter-spacing:.08em;color:var(--k);word-break:break-all}
+.gnode .nt{font-weight:700;font-size:11px;margin:3px 0 2px;line-height:1.25}
+.gnode .nrole{font:600 9px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.gnode .nlayer{position:absolute;top:7px;right:9px;font:700 9px var(--mono);color:var(--lk,var(--dim))}
+.gnode.center{width:210px;background:linear-gradient(145deg,rgba(73,180,224,.10),var(--panel));border-width:1.5px;z-index:4}
+.k-premise{--k:var(--gold)}.k-claim{--k:var(--cyan)}.k-evidence{--k:var(--blue)}
+.k-proof{--k:var(--green)}.k-lean{--k:var(--purple)}.k-audit{--k:var(--red)}.k-objection{--k:var(--orange)}
+.k-prediction{--k:#f0c948}.k-ruling{--k:var(--white)}.k-numeric{--k:var(--teal)}
+.k-receipt{--k:var(--green);border-style:dashed}
+
+/* ── LEDGER ── */
+.ledger{border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
+.ledger-bar{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ledger-title{font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.ledger-count{font:600 10px var(--mono);color:var(--dim)}
+.filter{margin-left:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 12px;font:12px var(--mono);width:min(280px,55vw);outline:none}
+.filter:focus{border-color:var(--cyan)}
+.table-wrap{max-height:52vh;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{position:sticky;top:0;z-index:5;background:var(--panel2);color:var(--dim);font:700 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:8px 12px;border-bottom:1px solid rgba(43,53,70,.55);vertical-align:top;font-family:var(--mono);color:#cdd7e4}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:rgba(73,180,224,.05)}
+tbody tr.sel{background:rgba(217,169,74,.09);box-shadow:inset 3px 0 0 var(--gold)}
+td.num{color:var(--dim);width:40px}
+td.txt{font-family:var(--sans);line-height:1.45;min-width:260px}
+td.cls{color:var(--mut);white-space:nowrap}
+td.rcpt{color:var(--dim);white-space:nowrap}
+td.ppr{color:var(--gold);white-space:nowrap;font-size:11px}
+.chip{display:inline-block;border-radius:6px;padding:3px 8px;font:700 9px var(--mono);letter-spacing:.07em;border:1px solid}
+.chip-CLAIM{color:var(--cyan);border-color:rgba(73,180,224,.45);background:rgba(73,180,224,.07)}
+.chip-PROOF{color:var(--green);border-color:rgba(99,201,145,.45);background:rgba(99,201,145,.07)}
+.chip-EVIDENCE{color:var(--blue);border-color:rgba(118,167,255,.45);background:rgba(118,167,255,.07)}
+.chip-LEAN{color:var(--purple);border-color:rgba(156,134,239,.45);background:rgba(156,134,239,.07)}
+.chip-AUDIT{color:var(--red);border-color:rgba(216,107,112,.45);background:rgba(216,107,112,.07)}
+.chip-NUMERIC{color:var(--teal);border-color:rgba(78,201,176,.45);background:rgba(78,201,176,.07)}
+.chip-OBJECTION{color:var(--orange);border-color:rgba(224,153,90,.45);background:rgba(224,153,90,.07)}
+.chip-PREDICTION{color:#f0c948;border-color:rgba(240,201,72,.45);background:rgba(240,201,72,.07)}
+.chip-RULING{color:var(--white);border-color:rgba(242,242,242,.4);background:rgba(242,242,242,.06)}
+.smini{display:inline-block;border-radius:6px;padding:3px 8px;font:700 9px var(--mono);letter-spacing:.06em}
+.clvl{display:inline-block;border-radius:6px;padding:3px 7px;font:700 9px var(--mono);border:1px solid var(--line);color:var(--ink);background:rgba(217,169,74,.07)}
+.clvl.warn{border-color:rgba(216,107,112,.5);color:var(--red)}
+.lyr{display:inline-block;border-radius:6px;padding:3px 7px;font:700 9px var(--mono);border:1px solid}
+.lyr-1{color:var(--l1);border-color:rgba(232,215,138,.4)}
+.lyr-2{color:var(--l2);border-color:rgba(156,134,239,.45)}
+.lyr-3{color:var(--l3);border-color:rgba(118,167,255,.45)}
+.lyr-4{color:var(--l4);border-color:rgba(99,201,145,.45)}
+.lyr-5{color:var(--l5);border-color:rgba(216,107,112,.45)}
+.empty-row td{padding:26px;text-align:center;color:var(--dim);font-family:var(--mono)}
+
+.chip-INTAKE{color:var(--gold);border-color:rgba(217,169,74,.55);background:rgba(217,169,74,.07);border-style:dashed}
+.st-INTAKE{border:1px dashed rgba(217,169,74,.55);background:rgba(217,169,74,.07);color:var(--gold)}
+.siblings{max-width:1460px;margin:0 auto;padding:8px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);font:600 10px var(--mono);letter-spacing:.1em;color:var(--dim)}
+.siblings a{color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--line)}
+.siblings a:hover{color:var(--gold)}
+.sib-label{color:var(--dim);text-transform:uppercase}
+
+@media(max-width:1080px){
+  .pane{grid-template-columns:1fr}
+  .warrant{grid-template-columns:repeat(2,1fr)}
+  .stage{height:auto;min-height:0;padding:18px 14px;display:grid;grid-template-columns:1fr;gap:10px}
+  .gnode{position:relative!important;left:auto!important;top:auto!important;transform:none;width:100%!important}
+  svg.edges{display:none}
+  .controls{margin-left:0}
+  .rungs{grid-template-columns:repeat(7,1fr)}
+  .layerrow{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">The Consilient · Atlas of Independent Witnesses<small>v0.4.2 · highest evidence = agreement of independent witnesses · house for what fits nowhere else · kimi-code 2026-12-16</small></div>
+    <div class="controls">
+      <div class="seg" id="scopeSeg">
+        <button data-scope="paper">PAPER</button>
+        <button data-scope="corpus" class="on">CORPUS</button>
+      </div>
+      <div class="lane-group" id="laneGroup">
+        <span class="lane-label">LANE</span>
+        <button class="pill on" data-lane="ALL">ALL</button>
+        <button class="pill" data-lane="CLAIMS">CLAIMS</button>
+        <button class="pill" data-lane="PROOFS">PROOFS</button>
+        <button class="pill" data-lane="EVIDENCE">EVIDENCE</button>
+        <button class="pill" data-lane="LEAN">LEAN</button>
+        <button class="pill" data-lane="NUMERIC">NUMERIC</button>
+        <button class="pill" data-lane="AUDIT">AUDIT</button>
+        <button class="pill" data-lane="OBJECTION">OBJECTIONS</button>
+        <button class="pill" data-lane="PREDICTION">PREDICTIONS</button>
+        <button class="pill" data-lane="RULING">RULINGS</button>
+        <button class="pill" data-lane="INTAKE">INTAKE</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="siblings"><span class="sib-label">Sibling instruments · their loose ends land here →</span><a href="iso-series/index.html">ISO Series · the isomorphism registry (housed here)</a><a href="atlas/index.html">Click-Down Atlas · the whole field, sliced light</a><a href="http://127.0.0.1:5001/" target="_blank" rel="noopener">The Iron Chain · axioms</a><a href="http://127.0.0.1:3000/" target="_blank" rel="noopener">FIS · file intelligence</a><a href="http://127.0.0.1:5000/" target="_blank" rel="noopener">Moral Coherence</a></div>
+
+<main class="shell">
+
+  <!-- CONSILIENCE PANEL: ladder rungs + the layers that explain them -->
+  <section class="ladder">
+    <div class="ladder-bar"><span class="ladder-title">Consilience · how many independent witnesses · weight = L × (C+1) − penalties · C6 = the enemy signs · C7 = structure no one built (the isomorphisms) · C8+ = fit no one designed · click a rung to isolate · gold underline = selected atom</span></div>
+    <div class="rungs" id="rungs"></div>
+    <div class="layerrow" id="layerrow"></div>
+  </section>
+
+  <!-- ATOM PANE -->
+  <section class="pane" id="pane">
+    <div class="face" id="face">
+      <div class="face-head">
+        <div>
+          <div class="eyebrow" id="fEyebrow"></div>
+          <h1 id="fTitle"></h1>
+          <div class="claimline" id="fClaim"></div>
+        </div>
+        <div class="badge" id="fBadge"></div>
+      </div>
+      <div class="warrant" id="fWarrant"></div>
+      <div class="killrow">
+        <div class="killbox"><div class="mk">KILL TEST</div><div class="kv" id="fKill"></div></div>
+        <div class="kflag" id="fKillFlag"></div>
+      </div>
+      <div class="weight">
+        <span class="wl">Weight</span><span class="wn" id="fWeight"></span>
+        <span class="wf" id="fWeightFormula"></span>
+      </div>
+      <button class="turn" id="turnBtn">Turn the atom over → full evidence graph</button>
+    </div>
+    <div class="graph-panel">
+      <div class="graph-head">
+        <span class="graph-title" id="graphTitle">Warrant flow · support ← atom → receipts · objections below · L5 readings above</span>
+        <button class="pill turn-back" id="turnBackBtn">&larr; Turn the atom back · face card</button>
+        <div class="legend">
+          <span class="lg"><i class="dot" style="background:var(--l1)"></i>L1</span>
+          <span class="lg"><i class="dot" style="background:var(--l2)"></i>L2</span>
+          <span class="lg"><i class="dot" style="background:var(--l3)"></i>L3</span>
+          <span class="lg"><i class="dot" style="background:var(--l4)"></i>L4</span>
+          <span class="lg"><i class="dot" style="background:var(--l5)"></i>L5</span>
+          <span class="lg"><i class="dot" style="background:var(--orange)"></i>objection</span>
+          <span class="lg"><i class="dot" style="background:#f0c948"></i>prediction</span>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <svg class="edges" id="edges"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEDGER -->
+  <section class="ledger" id="ledger">
+    <div class="ledger-bar">
+      <span class="ledger-title" id="ledgerTitle"></span>
+      <span class="ledger-count" id="ledgerCount"></span>
+      <input class="filter" id="filterBox" type="text" placeholder="filter rows… (text, domain, receipt)" spellcheck="false" />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="theadRow"><tr></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   SCHEMA v0.4 — lanes: CLAIM · PROOF · EVIDENCE · LEAN · NUMERIC ·
+   AUDIT · OBJECTION · PREDICTION · RULING · INTAKE.
+   Warrant fields (layer · clevel · penalty · killtest · killLayer).
+   Lanes OBJECTION / PREDICTION / RULING are first-class citizens:
+   fights, pre-registered forecasts, and David's decisions are DATA.
+   INTAKE (v0.4): unplaced pieces land here at L1·C0 — one voice,
+   unweighed — and climb only as independent witnesses agree.
+   Default scope is CORPUS: consilience is multi-source by nature.
+   CANDIDATE_DRAFT — David rules.
+   ══════════════════════════════════════════════════════════════════ */
+(function(){
+'use strict';
+
+var CI = 'lake build CI 2026-10-08';
+
+var LAYERS = {1:'L1 · God is Truth',2:'L2 · Mathematical',3:'L3 · Empirical',4:'L4 · Historical',5:'L5 · Personal'};
+var RING0  = {1:'is the frame',2:'Intelligibility',3:'Regularity',4:'Arrow & records',5:'Rectitude of the will'};
+var LADDER = ['Assertion','Repetition','Agreement','Indep. agreement','Cross-method','Cross-layer','Hostile agreement','Shared structure','Unintended fit','Quant. convergence','Novel prediction','Unification'];
+var PEN = {none:0, copying:-2, sharpshooter:-5, cherry:-3, elastic:-4};
+var PEN_LABEL = {none:'', copying:'PENALTY · copying', sharpshooter:'PENALTY · sharpshooter', cherry:'PENALTY · cherry-picking', elastic:'PENALTY · elastic theory'};
+
+/* ── shared neighbor snippets ── */
+function n(id,role,title,edge,layer){ return {id:id, role:role, title:title, edge:edge, layer:layer}; }
+
+var PAPER_ROWS = [
+ { type:'CLAIM', text:'χ(W) = C_W[∏ᵢ₌₁⁹ Xᵢ] — nine factors, multiplied; any factor at zero collapses the whole',
+   domain:'Ontology', family:'Master Equation', status:'FLOOR', receipt:CI,
+   layer:2, clevel:4, penalty:'none',
+   killtest:'Exhibit a zero factor with a nonzero product, in the kernel or a countermodel.',
+   killLayer:2,
+   atom:{ id:'AX-ME-01', role:'Canonical Claim', title:'The Master Equation',
+     claim:'χ(W) = C_W[∏ᵢ₌₁⁹ Xᵢ] — nine factors, multiplied; any factor at zero collapses the whole.',
+     markers:{ home:'Ontology', objectType:'Claim / Master Equation', commitment:'Canonical', standing:'Floor', evidenceGrade:'A (machine-checked)' },
+     neighbors:[
+       n('listProd_eq_zero_iff','lean','Product collapse theorem','formalizes',2),
+       n('cannot_rescue_zero','lean','No rescue for a zero factor','sharpens',2),
+       n('SRC-ME-AUG1','evidence','Source span · master doc (Aug 1)','sources',4),
+       n('KILL-ZF-NZP','audit','Kill: zero factor, nonzero product','challenges',2),
+       n('chi_zero_if_any_factor_zero','proof','χ = 0 if any Xᵢ = 0','instantiates',2),
+       n('CI-2026-10-08','receipt','lake build · CI green','verifies',2)
+     ] } },
+
+ { type:'LEAN', text:'theorem listProd_eq_zero_iff (ProductionKernel) — product collapses iff a factor is zero',
+   domain:'Ontology', family:'Master Equation', status:'FLOOR', receipt:CI,
+   layer:2, clevel:4, penalty:'none',
+   killtest:'A non-zero list whose product the kernel computes as zero (kernel unsoundness).',
+   killLayer:2,
+   atom:{ id:'ProductionKernel.listProd_eq_zero_iff', role:'Lean Theorem', title:'listProd_eq_zero_iff',
+     claim:'List.prod xs = 0 ↔ ∃ x ∈ xs, x = 0 — collapse of a product is exactly a collapsed factor.',
+     markers:{ home:'Ontology', objectType:'Lean theorem', commitment:'Canonical', standing:'Floor', evidenceGrade:'A (kernel-checked)' },
+     neighbors:[
+       n('AX-ME-01','claim','The Master Equation','formalizes',2),
+       n('cannot_rescue_zero','lean','No rescue for a zero factor','companion',2),
+       n('ProductionKernel.lean','premise','Module: ProductionKernel','lives_in',2),
+       n('CI-2026-10-08','receipt','lake build · CI green','verifies',2)
+     ] } },
+
+ { type:'LEAN', text:'theorem cannot_rescue_zero — no zero-preserving operator rescues a collapsed product',
+   domain:'Ontology', family:'Master Equation', status:'FLOOR', receipt:CI,
+   layer:2, clevel:4, penalty:'none',
+   killtest:'A zero-preserving operator, accepted by the kernel, mapping a zero product to nonzero.',
+   killLayer:2,
+   atom:{ id:'ProductionKernel.cannot_rescue_zero', role:'Lean Theorem', title:'cannot_rescue_zero',
+     claim:'Any operator that preserves zero cannot turn a collapsed product back into a nonzero one. Collapse is sticky.',
+     markers:{ home:'Ontology', objectType:'Lean theorem', commitment:'Canonical', standing:'Floor', evidenceGrade:'A (kernel-checked)' },
+     neighbors:[
+       n('AX-ME-01','claim','The Master Equation','protects',2),
+       n('listProd_eq_zero_iff','lean','Product collapse theorem','builds_on',2),
+       n('KILL-ZF-NZP','audit','Kill: zero factor, nonzero product','answers',2),
+       n('CI-2026-10-08','receipt','lake build · CI green','verifies',2)
+     ] } },
+
+ { type:'LEAN', text:'theorems grace_idempotent + grace_not_invertible — grace-as-reset, not grace-as-undo',
+   domain:'Ontology', family:'Grace Operator', status:'FLOOR', receipt:CI,
+   layer:2, clevel:4, penalty:'none',
+   killtest:'A countermodel where grace undoes collapse (grace becomes invertible on the term).',
+   killLayer:2,
+   atom:{ id:'GraceOperator.grace_idempotent', role:'Lean Theorem', title:'grace_idempotent · grace_not_invertible',
+     claim:'grace (grace x) = grace x, and no factor recovery is promised: grace resets the term, it does not invert the collapse.',
+     markers:{ home:'Ontology', objectType:'Lean theorem pair', commitment:'Canonical', standing:'Floor', evidenceGrade:'A (kernel-checked)' },
+     neighbors:[
+       n('AX-ME-01','claim','The Master Equation','extends',2),
+       n('latch_once_true_stays','proof','Salvation latch','pairs_with',2),
+       n('CI-2026-10-08','receipt','lake build · CI green','verifies',2)
+     ] } },
+
+ { type:'LEAN', text:'theorems chi_zero_if_any_factor_zero, latch_once_true_stays (MasterEquationV4 — salvation latch vs walk sector)',
+   domain:'Ontology', family:'Master Equation', status:'FLOOR', receipt:CI,
+   layer:2, clevel:4, penalty:'none',
+   killtest:'A model run where the latch, once true, returns to false under admitted transitions.',
+   killLayer:2,
+   atom:{ id:'MasterEquationV4.latch', role:'Lean Theorem', title:'χ-collapse · salvation latch',
+     claim:'χ hits zero the moment any factor does; the salvation latch, once true, stays true — while the walk sector remains free to move.',
+     markers:{ home:'Ontology', objectType:'Lean theorem pair', commitment:'Canonical', standing:'Floor', evidenceGrade:'A (kernel-checked)' },
+     neighbors:[
+       n('AX-ME-01','claim','The Master Equation','instantiates',2),
+       n('grace_idempotent','lean','Grace-as-reset','pairs_with',2),
+       n('MasterEquationV4.lean','premise','Module: MasterEquationV4','lives_in',2),
+       n('CI-2026-10-08','receipt','lake build · CI green','verifies',2)
+     ] } },
+
+ { type:'PROOF', text:'negation test — “no distinctions exist” itself performs a distinction (self-defeat)',
+   domain:'Epistemology', family:'Distinction', status:'VERIFIED', receipt:'Z3 2026-10-11 · 18/18',
+   layer:2, clevel:4, penalty:'none',
+   killtest:'A coherent system in which the proposition “no distinctions exist” is expressible and performs no distinction.',
+   killLayer:2,
+   atom:{ id:'PRF-DIST-NEG', role:'Proof', title:'Negation test (self-defeat)',
+     claim:'Uttering “no distinctions exist” distinguishes that proposition from its denial — the denial performs the very act it forbids.',
+     markers:{ home:'Epistemology', objectType:'Proof (self-defeat)', commitment:'Working', standing:'Verified', evidenceGrade:'B (solver receipt)' },
+     neighbors:[
+       n('P-DIST','premise','Assertion requires contrast','grounds',2),
+       n('Z3-2026-10-11','receipt','Z3 receipt · 18/18 checks','verifies',2),
+       n('AX-DIST','claim','Distinction precedes description','supports',2)
+     ] } },
+
+ { type:'EVIDENCE', text:'source span — master-equation-canonical-with-free-will, the master doc (Aug 1)',
+   domain:'Provenance', family:'Source Span', status:'VERIFIED', receipt:'span capture on file',
+   layer:4, clevel:3, penalty:'none',
+   killtest:'Show the span does not occur in the cited document, or was edited after capture.',
+   killLayer:4,
+   atom:{ id:'SRC-ME-AUG1', role:'Evidence', title:'Source span · master doc (Aug 1)',
+     claim:'Immutable provenance: the exact span of master-equation-canonical-with-free-will that generated the Master Equation atom.',
+     markers:{ home:'Provenance', objectType:'Source span', commitment:'Canonical', standing:'Verified', evidenceGrade:'A (immutable span)' },
+     neighbors:[
+       n('AX-ME-01','claim','The Master Equation','sources',2),
+       n('DOC-ME-FREEWILL','premise','master-equation-canonical-with-free-will','drawn_from',4),
+       n('REV-SPAN','receipt','Span capture on file','verifies',4)
+     ] } },
+
+ { type:'LEAN', text:'theorem righteousness_preservation (NoetherCommandments) — declared axiom frame_lock_decay',
+   domain:'Ethics', family:'Noether Commandments', status:'DRAFT', receipt:'—',
+   layer:2, clevel:1, penalty:'none',
+   killtest:'Derive the conservation without frame_lock_decay, or exhibit a countermodel under the declared axioms.',
+   killLayer:2,
+   atom:{ id:'NoetherCommandments.righteousness_preservation', role:'Lean Theorem', title:'righteousness_preservation',
+     claim:'Righteousness is the conserved quantity under the commanded symmetries — currently resting on the declared axiom frame_lock_decay.',
+     markers:{ home:'Ethics', objectType:'Lean theorem', commitment:'Working', standing:'Draft', evidenceGrade:'C (axiom-dependent)' },
+     neighbors:[
+       n('frame_lock_decay','audit','Declared axiom: frame_lock_decay','depends_on',2),
+       n('NoetherCommandments.lean','premise','Module: NoetherCommandments','lives_in',2),
+       n('AX-ME-01','claim','The Master Equation','supports',2)
+     ] } },
+
+ { type:'LEAN', text:'MasterEquation.lean (old root file) — 3 sorry placeholders remain',
+   domain:'Ontology', family:'Master Equation', status:'DRAFT', receipt:'—',
+   layer:2, clevel:1, penalty:'none',
+   killtest:'n/a — this row records debt; the kill test belongs to its successor.',
+   killLayer:2,
+   atom:{ id:'MasterEquation.lean', role:'Lean File', title:'MasterEquation.lean (old root)',
+     claim:'The original root-file formalization of the Master Equation; superseded by MasterEquationV4, still carrying 3 sorry placeholders.',
+     markers:{ home:'Ontology', objectType:'Lean file', commitment:'Deprecated', standing:'Draft', evidenceGrade:'C (3 sorry)' },
+     neighbors:[
+       n('SORRY-3','audit','3 × sorry placeholders','flags',2),
+       n('MasterEquationV4.lean','lean','MasterEquationV4 (successor)','superseded_by',2),
+       n('AX-ME-01','claim','The Master Equation','draft_of',2)
+     ] } },
+
+ { type:'CLAIM', text:'Law 10 — Kingdom/Shalom family chain (never formalized; highest-priority gap)',
+   domain:'Teleology', family:'Ten Laws · Law 10', status:'PROSE', receipt:'—',
+   layer:1, clevel:0, penalty:'none',
+   killtest:'(DEMO ROW — deliberately wrong) “It is not repeatable in a laboratory.”',
+   killLayer:3,
+   atom:{ id:'AX-LAW-10', role:'Claim', title:'Law 10 · Kingdom / Shalom chain',
+     claim:'The tenth law: the Kingdom/Shalom family chain. Held in prose only — the single highest-priority formalization gap in the corpus. Its demo kill test is filed at L3 against an L1 claim: the detector below is what catches that.',
+     markers:{ home:'Teleology', objectType:'Claim', commitment:'Working', standing:'Prose', evidenceGrade:'D (unformalized)' },
+     neighbors:[
+       n('TenLawIsomorphism','lean','TenLawIsomorphism (9/10 gates)','gap_in',2),
+       n('LAWS-1-9','premise','Laws 1–9 formalized','follows',2),
+       n('GAP-L10','audit','Highest-priority open gap','flags',2)
+     ] } },
+
+ { type:'AUDIT', text:'kill condition — “produce a zero factor with nonzero product” (open challenge; no countermodel exists)',
+   domain:'Audit', family:'Kill Conditions', status:'VERIFIED', receipt:'adversarial harness · open',
+   layer:2, clevel:4, penalty:'none',
+   killtest:'Is itself the kill test for AX-ME-01; survives while no countermodel exists.',
+   killLayer:2,
+   atom:{ id:'KILL-ZF-NZP', role:'Audit', title:'Kill: zero factor, nonzero product',
+     claim:'Standing challenge to the Master Equation: exhibit any zero factor whose product is nonzero. The adversarial harness has found no countermodel.',
+     markers:{ home:'Audit', objectType:'Kill condition', commitment:'Canonical', standing:'Open challenge', evidenceGrade:'A (harness-clean)' },
+     neighbors:[
+       n('AX-ME-01','claim','The Master Equation','challenges',2),
+       n('cannot_rescue_zero','lean','No rescue for a zero factor','answered_by',2),
+       n('HARNESS-ADV','receipt','Adversarial harness · no countermodel','survives',2)
+     ] } }
+];
+
+var CORPUS_EXTRA = [
+ { type:'LEAN', paper:'Maxwell Trinity', text:'MaxwellTrinity quaternion gate — trinity structure passes the quaternion closure gate',
+   domain:'Physics Bridge', family:'Maxwell Trinity', status:'FLOOR', receipt:CI,
+   layer:2, clevel:4, penalty:'sharpshooter',
+   killtest:'An independent reviewer re-deriving the gate without the theological target in view (audit owed).',
+   killLayer:2,
+   atom:{ id:'MaxwellTrinity.quaternion_gate', role:'Lean Theorem', title:'Quaternion closure gate',
+     claim:'The trinity structure closes under quaternion multiplication — the gate the Maxwell Trinity paper hangs on. Graded with the sharpshooter penalty: the fit was sought before it was checked.',
+     markers:{ home:'Physics Bridge', objectType:'Lean theorem', commitment:'Canonical', standing:'Floor', evidenceGrade:'A (kernel-checked)' },
+     neighbors:[
+       n('QGATE','proof','Quaternion closure check','passes',2),
+       n('MAXWELL-TRINITY','premise','Maxwell Trinity paper','lives_in',5),
+       n('CI-2026-10-08','receipt','lake build · CI green','verifies',2)
+     ] } },
+
+ { type:'LEAN', paper:'Beatitudes Receiver', text:'Beatitudes receiver conditions — eight receiver conditions formalized',
+   domain:'Theology Bridge', family:'Beatitudes', status:'FLOOR', receipt:CI,
+   layer:2, clevel:4, penalty:'none',
+   killtest:'A receiver condition the kernel accepts that contradicts the cited beatitude text.',
+   killLayer:2,
+   atom:{ id:'Beatitudes.receiver_conditions', role:'Lean Theorem', title:'Eight receiver conditions',
+     claim:'Each beatitude is formalized as a receiver condition on the agent — eight conditions, all machine-checked.',
+     markers:{ home:'Theology Bridge', objectType:'Lean theorem set', commitment:'Canonical', standing:'Floor', evidenceGrade:'A (kernel-checked)' },
+     neighbors:[
+       n('B8','claim','Beatitudes as receiver conditions','formalizes',5),
+       n('BEATITUDES-PAPER','premise','Beatitudes Receiver paper','lives_in',5),
+       n('CI-2026-10-08','receipt','lake build · CI green','verifies',2)
+     ] } },
+
+ { type:'LEAN', paper:'Ten-Law Isomorphism', text:'TenLawIsomorphism — 9/10 isomorphism gates green; Law 10 gate open',
+   domain:'Structure', family:'Ten Laws', status:'FLOOR', receipt:CI,
+   layer:2, clevel:4, penalty:'none',
+   killtest:'The tenth gate closes against the prose of Law 10 (then this row upgrades, or falls).',
+   killLayer:2,
+   atom:{ id:'TenLawIsomorphism.gates', role:'Lean Theorem', title:'TenLawIsomorphism · 9/10 gates',
+     claim:'Nine of the ten law-isomorphism gates pass the kernel. The tenth gate is open because Law 10 itself is still prose.',
+     markers:{ home:'Structure', objectType:'Lean theorem set', commitment:'Canonical', standing:'Floor', evidenceGrade:'A (9/10 gates)' },
+     neighbors:[
+       n('GATES-9','proof','9/10 isomorphism gates green','reports',2),
+       n('AX-LAW-10','claim','Law 10 · Kingdom / Shalom chain','open_gate',1),
+       n('CI-2026-10-08','receipt','lake build · CI green','verifies',2)
+     ] } },
+
+ { type:'LEAN', paper:'Fruits of the Spirit', text:'TheophysicsFruits.lean — fruit-of-the-spirit factor lemmas; receipt missing',
+   domain:'Theology Bridge', family:'Fruits', status:'PROSE', receipt:'—',
+   layer:2, clevel:1, penalty:'cherry',
+   killtest:'n/a — no receipt exists; the row is quarantined until one does.',
+   killLayer:2,
+   atom:{ id:'TheophysicsFruits.lean', role:'Lean File', title:'TheophysicsFruits.lean',
+     claim:'Draft factor lemmas for the fruits of the spirit. No CI receipt on file — do not cite as verified. Cherry-picking penalty: fits counted, misfits unrecorded.',
+     markers:{ home:'Theology Bridge', objectType:'Lean file', commitment:'Working', standing:'Prose', evidenceGrade:'D (no receipt)' },
+     neighbors:[
+       n('FRUIT-LEMMAS','premise','Fruit-of-the-spirit factor lemmas','drafts',5),
+       n('MISSING-RECEIPT','audit','Receipt missing — do not cite as verified','flags',2),
+       n('AUDIT-FRUITS-DIAG','audit','Diagnostic pilot 2026-12-17 — non-discriminating, quarantined','diagnosed',2)
+     ] } },
+
+ { type:'CLAIM', paper:'Grace model', text:'G/D conjugacy — restoring grace is the mirror of corruption, proved not an undo (Grace packet)',
+   domain:'Soteriology', family:'Grace Operators', status:'FLOOR', receipt:'Lean 4.33.0 · iso01 · reproduced 2026-12-16',
+   layer:2, clevel:7, penalty:'none',
+   killtest:'Any rational x with J(D(x)) ≠ G-mirror identity — six constructed attempts all failed; a success kills it.',
+   killLayer:2,
+   atom:{ id:'ISO-038.DG', role:'Verified Isomorphism', title:'Decay ↔ Restoring Grace (iso01)',
+     claim:'Iso D G J J, machine-checked, T0 axioms, adversarially reviewed 5/5 with six fresh negatives refuted. C7 earned at the formal level: the mapping was fixed before the fit was checked.',
+     markers:{ home:'Soteriology', objectType:'Lean conjugacy', commitment:'Working', standing:'Floor', evidenceGrade:'A (T0, reproduced)' },
+     neighbors:[
+       n('Orbits.iso01','lean','Iso D G J J','proves',2),
+       n('notUndo','lean','G∘D ≠ id','constrains',2),
+       n('KIMI-REVIEW-A','audit','Group A adversarial review','survives',2),
+       n('GRACE-READING','claim','Spiritual reading (belt)','read_as',5)
+     ] } },
+
+ { type:'NUMERIC', paper:'Grace packet', text:'integration_checks.py — 29/29 finite controls pass; model_checks 6/6; GPT-62 controls 12/12 · total 47/47',
+   domain:'Audit', family:'Finite Controls', status:'VERIFIED', receipt:'HP run 2026-12-16 · python',
+   layer:2, clevel:4, penalty:'none',
+   killtest:'Any control failing on re-run (script + seed on file; re-verify by running it).',
+   killLayer:2,
+   atom:{ id:'CTRL-47', role:'Numeric Evidence', title:'47/47 finite controls',
+     claim:'Three suites of toy-model controls — BSC, habit, reachability, hardening, ledger separation, conjugacy, stabilizer — all passing, scope honestly labeled: toy models, no empirical claim.',
+     markers:{ home:'Audit', objectType:'Python control suites', commitment:'Working', standing:'Verified', evidenceGrade:'B (script + seed on file)' },
+     neighbors:[
+       n('integration_checks.py','premise','29 integration controls','runs',2),
+       n('model_checks.py','premise','6 model checks','runs',2),
+       n('breakout_gpt62_controls.py','premise','12 GPT-62 controls','runs',2),
+       n('SCOPE-NOTE','audit','Toy models — no empirical claim','flags',2)
+     ] } },
+
+ { type:'OBJECTION', paper:'Working Architecture', text:'Saved/unsaved branch: soul (Kimi Q4/Q6) vs spirit (Claude S6) — naming is exegesis, not schema',
+   domain:'Soteriology', family:'Open Dispute', status:'OPEN', receipt:'changelog · disagreement line',
+   layer:1, clevel:0, penalty:'none',
+   killtest:'David rules the naming; until then the branch variable stays functional (standing · receptive_capacity).',
+   killLayer:1,
+   atom:{ id:'OBJ-SOUL-SPIRIT', role:'Objection', title:'soul vs spirit — branch naming',
+     claim:'Round-2 disagreement #1, preserved per cycle rules: which biblical term names the saved/unsaved branch. STRUCTURAL for the operators document. Thesis and objection both filed; David rules.',
+     markers:{ home:'Soteriology', objectType:'Standing objection', commitment:'Open', standing:'Open dispute', evidenceGrade:'— (not evidence; a fight)' },
+     neighbors:[
+       n('KIMI-Q4','claim','Kimi: branch = Soul = State','holds',1),
+       n('CLAUDE-S6','claim','Claude: branch = spirit (Eph 2:1)','holds',1),
+       n('DAVID-RULING','ruling','David rules naming','awaits',1)
+     ] } },
+
+ { type:'PREDICTION', paper:'Working Architecture', text:'Drift-audit instrument: a hardened heart produces signature {within → drifting → hardened} under declared standard + history',
+   domain:'Agency', family:'Instrumentation', status:'OPEN', receipt:'registered 2026-12-16',
+   layer:3, clevel:0, penalty:'none',
+   killtest:'Instrument built, then a blinded test fails to distinguish hardened from drifting cases.',
+   killLayer:3,
+   atom:{ id:'PRED-DRIFT-001', role:'Prediction', title:'Hardening is detectable (drift audit)',
+     claim:'Pre-registered here, tonight: build the drift audit (declared standard + reading + response history → three-value status), then blind-test it. If hardened cases are indistinguishable from drifting ones, the prediction dies on the record. If it holds, this is the framework’s first C10 entry.',
+     markers:{ home:'Agency', objectType:'Pre-registered prediction', commitment:'Open', standing:'Awaiting instrument', evidenceGrade:'— (untested by design)' },
+     neighbors:[
+       n('Q6-DRIFT-AUDIT','premise','drift audit design (two fields, 3-value status)','designs',2),
+       n('T3-INSTRUMENT','audit','no instrumentation exists (T3 finding)','blocks',2),
+       n('C10-RUNG','claim','first C10 entry if confirmed','would_claim',3)
+     ] } }
+];
+
+/* ── INTAKE (v0.4) — pieces with no other home. EXAMPLE rows: replace. ── */
+var INTAKE_ROWS = [
+ { type:'INTAKE', paper:'Intake · unplaced pieces',
+   text:'EXAMPLE — a piece cut from another property lands here with whatever warrant it already has; weigh it or let it die',
+   domain:'Intake', family:'Unplaced piece · EXAMPLE', status:'INTAKE', receipt:'EXAMPLE · replace me',
+   layer:1, clevel:0, penalty:'none',
+   killtest:'Name its real layer and rung, or record why it dies.',
+   killLayer:1,
+   atom:{ id:'IN-EX-01', role:'Intake', title:'An unplaced piece (example)',
+     claim:'Every piece that fits nowhere else gets one card in this lane. It starts at L1·C0 — one voice, unweighed — and climbs the ladder only as independent witnesses agree. Replace this example with a real stray piece.',
+     markers:{ home:'Intake', objectType:'Unplaced piece', commitment:'Working', standing:'Unweighed', evidenceGrade:'— (intake, not yet evidence)' },
+     neighbors:[
+       n('LADDER-C0','premise','C0 · assertion','starts_at',1),
+       n('DAVID-RULING','ruling','David rules what it is','awaits',1)
+     ] } },
+
+ { type:'INTAKE', paper:'Intake · unplaced pieces',
+   text:'EXAMPLE — a piece promoted out of intake after a second independent witness agreed (L3·C2, still provisional)',
+   domain:'Intake', family:'Promoted piece · EXAMPLE', status:'DRAFT', receipt:'EXAMPLE · replace me',
+   layer:3, clevel:2, penalty:'none',
+   killtest:'The second witness turns out to trace back to the first — not independent after all.',
+   killLayer:3,
+   atom:{ id:'IN-EX-02', role:'Intake', title:'A promoted piece (example)',
+     claim:'Shows the climb: this piece left the floor when an independent second agreed — C2, agreement. It stays DRAFT until its kill test survives at its own layer.',
+     markers:{ home:'Intake', objectType:'Promoted piece', commitment:'Working', standing:'Draft', evidenceGrade:'C (provisional)' },
+     neighbors:[
+       n('IN-EX-01','claim','The unplaced piece above','promoted_from',1),
+       n('WITNESS-2','premise','second independent witness','agrees',3),
+       n('KILL-TRACE','audit','trace the independence','checks',3)
+     ] } },
+
+ { type:'INTAKE', paper:'Intake · unplaced pieces',
+   text:'EXAMPLE — a hostile-witness candidate: the fit that would count most at C6 if the skeptic signs',
+   domain:'Intake', family:'Hostile candidate · EXAMPLE', status:'OPEN', receipt:'EXAMPLE · replace me',
+   layer:4, clevel:6, penalty:'none',
+   killtest:'The skeptic declines, or the agreement turns out to be arranged.',
+   killLayer:4,
+   atom:{ id:'IN-EX-03', role:'Intake', title:'A hostile candidate (example)',
+     claim:'The strongest witness this house can hold: an opponent who wanted the piece to fail and concedes it anyway. If the skeptic signs, the piece earns C6 — hostile agreement. (Shared structure at C7 is a different claim entirely — that rung belongs to the isomorphisms.)',
+     markers:{ home:'Intake', objectType:'Hostile candidate', commitment:'Open', standing:'Open challenge', evidenceGrade:'— (awaiting the skeptic)' },
+     neighbors:[
+       n('SKEPTIC','audit','the hostile witness','would_sign',4),
+       n('LADDER-C6','claim','C6 · hostile agreement','would_earn',4)
+     ] } }
+];
+
+/* ── PIECES (v0.4) — the small pieces, filed from the 12-16 grading pass
+   and the WVW consilience lines. Sources: CONSILIENCE_LADDER.md (GPT-62
+   ladder, division-10 filing) · 00_CONSILIENCE_SIMPLE.md (two-line format).
+   CANDIDATE_DRAFT status — David rules. ── */
+var PIECES_ROWS = [
+ { type:'LEAN', paper:'ORBITS · ISO-043',
+   text:'ISO-043 Formation ↔ Error Correction — conjugacy fixed in Orbits.lean before adversarial review; negatives pre-compiled',
+   domain:'Structure', family:'Isomorphism', status:'DRAFT', receipt:'CONSILIENCE_LADDER.md · first grading pass 2026-12-16',
+   layer:2, clevel:7, penalty:'none',
+   killtest:'Same protocol as ISO-038: exhibit a formation process whose error-correction mirror the mapping misses.',
+   killLayer:2,
+   atom:{ id:'ISO-043.formation_error', role:'Lean Theorem', title:'Formation ↔ Error Correction',
+     claim:'The error-correction mirror of formation, machine-checked, sharpshooter check PASS at the formal level: the map was fixed before the fit was checked.',
+     markers:{ home:'Structure', objectType:'Lean isomorphism', commitment:'CANDIDATE_DRAFT', standing:'Draft', evidenceGrade:'B (graded, not yet ruled)' },
+     neighbors:[
+       n('ISO-038.DG','claim','Decay ↔ Restoring Grace (iso01)','same_protocol',2),
+       n('Orbits.lean','premise','Module: Orbits','lives_in',2),
+       n('GPT62-LADDER','receipt','CONSILIENCE_LADDER.md grading pass','graded_in',2)
+     ] } },
+
+ { type:'LEAN', paper:'ORBITS · ISO-044',
+   text:'ISO-044 Corruption Cascade ↔ Signed Agreement — same protocol, negatives pre-compiled',
+   domain:'Structure', family:'Isomorphism', status:'DRAFT', receipt:'CONSILIENCE_LADDER.md · first grading pass 2026-12-16',
+   layer:2, clevel:7, penalty:'none',
+   killtest:'A corruption cascade with no signed-agreement mirror under the fixed map.',
+   killLayer:2,
+   atom:{ id:'ISO-044.corruption_signed', role:'Lean Theorem', title:'Corruption Cascade ↔ Signed Agreement',
+     claim:'The signed-agreement mirror of the corruption cascade, machine-checked, sharpshooter check PASS at the formal level.',
+     markers:{ home:'Structure', objectType:'Lean isomorphism', commitment:'CANDIDATE_DRAFT', standing:'Draft', evidenceGrade:'B (graded, not yet ruled)' },
+     neighbors:[
+       n('ISO-038.DG','claim','Decay ↔ Restoring Grace (iso01)','same_protocol',2),
+       n('ISO-043.formation_error','lean','Formation ↔ Error Correction','sibling',2),
+       n('GPT62-LADDER','receipt','CONSILIENCE_LADDER.md grading pass','graded_in',2)
+     ] } },
+
+ { type:'LEAN', paper:'ORBITS · ISO-045',
+   text:'ISO-045 Habit ↔ Two-State Occupancy — C7, plus one genuine prediction-shape: snapshot non-identifiability',
+   domain:'Structure', family:'Isomorphism', status:'DRAFT', receipt:'CONSILIENCE_LADDER.md · first grading pass 2026-12-16',
+   layer:2, clevel:7, penalty:'none',
+   killtest:'Distinguish hardened from drifting occupancy from a single snapshot — the prediction-shape says you cannot.',
+   killLayer:2,
+   atom:{ id:'ISO-045.habit_occupancy', role:'Lean Theorem', title:'Habit ↔ Two-State Occupancy',
+     claim:'The two-state-occupancy mirror of habit, machine-checked, sharpshooter check PASS at the formal level — and it carries one genuine prediction-shape: snapshot non-identifiability.',
+     markers:{ home:'Structure', objectType:'Lean isomorphism', commitment:'CANDIDATE_DRAFT', standing:'Draft', evidenceGrade:'B (graded, prediction-shape noted)' },
+     neighbors:[
+       n('PRED-SNAPSHOT','prediction','snapshot non-identifiability','predicts',2),
+       n('ISO-043.formation_error','lean','Formation ↔ Error Correction','sibling',2),
+       n('GPT62-LADDER','receipt','CONSILIENCE_LADDER.md grading pass','graded_in',2)
+     ] } },
+
+ { type:'LEAN', paper:'ORBITS · ISO-046',
+   text:'ISO-046 Contrast ↔ Neutral Background — honest C4; no structure claim beyond method',
+   domain:'Structure', family:'Isomorphism', status:'DRAFT', receipt:'CONSILIENCE_LADDER.md · first grading pass 2026-12-16',
+   layer:2, clevel:4, penalty:'none',
+   killtest:'n/a — the row claims method agreement only, not shared structure.',
+   killLayer:2,
+   atom:{ id:'ISO-046.contrast_neutral', role:'Lean Theorem', title:'Contrast ↔ Neutral Background',
+     claim:'Method-level agreement (honest 2.5, filed at C4). No shared-structure claim is made — the row stays low by choice.',
+     markers:{ home:'Structure', objectType:'Lean method check', commitment:'CANDIDATE_DRAFT', standing:'Draft', evidenceGrade:'B (graded, scope-limited)' },
+     neighbors:[
+       n('ISO-043.formation_error','lean','Formation ↔ Error Correction','sibling',2),
+       n('HONEST-GRADE','audit','filed at C4 by choice','flags',2)
+     ] } },
+
+ { type:'AUDIT', paper:'Registry standing',
+   text:'C9 / C10 count: zero — stated on the record by the program itself. Consilient, not yet progressive.',
+   domain:'Audit', family:'Honesty ledger', status:'OPEN', receipt:'CONSILIENCE_LADDER.md · registry standing',
+   layer:2, clevel:0, penalty:'none',
+   killtest:'A C9 (quantitative convergence) or C10 (novel prediction, confirmed) entry closes this row.',
+   killLayer:2,
+   atom:{ id:'AUDIT-C9C10-ZERO', role:'Audit', title:'C9/C10 count: zero',
+     claim:'Nothing has reached quantitative convergence or confirmed novel prediction yet. Until something does, the framework is consilient but not progressive. The count stays visible.',
+     markers:{ home:'Audit', objectType:'Standing count', commitment:'Canonical', standing:'Open', evidenceGrade:'A (self-reported)' },
+     neighbors:[
+       n('C9-RUNG','premise','C9 · quantitative convergence','awaits',2),
+       n('C10-RUNG','premise','C10 · novel prediction','awaits',2),
+       n('PRED-DRIFT-001','prediction','Hardening is detectable','would_close',3)
+     ] } },
+
+ { type:'CLAIM', paper:'Ring 0',
+   text:'Ring 0 frame — C8 candidate (unintended fit), contested: partially retrofitted',
+   domain:'Ontology', family:'Ring 0', status:'OPEN', receipt:'CONSILIENCE_LADDER.md · registry standing',
+   layer:1, clevel:8, penalty:'none',
+   killtest:'The ledger pass: was the frame fixed before the fits were checked? Retrofit portions demote the claim.',
+   killLayer:1,
+   atom:{ id:'RING0-C8', role:'Claim', title:'Ring 0 frame · C8 candidate',
+     claim:'The frame claims unintended fit (Whewell): it explains facts it was not built to explain. Contested — partially retrofitted. Needs the ledger pass before the claim stands.',
+     markers:{ home:'Ontology', objectType:'Frame claim', commitment:'Open', standing:'Contested', evidenceGrade:'— (audit owed)' },
+     neighbors:[
+       n('LEDGER-PASS','audit','mapping fixed before fit?','blocks',2),
+       n('LADDER-C8','premise','C8 · unintended fit','would_earn',4)
+     ] } },
+
+ { type:'NUMERIC', paper:'Penalty box',
+   text:'σ figures 5.7–6.35σ — quarantined at C1 until reproduced (prior flag R-16 carried forward)',
+   domain:'Audit', family:'Penalty box', status:'DRAFT', receipt:'R-16 · carried forward',
+   layer:2, clevel:1, penalty:'none',
+   killtest:'Reproduce the figures from script + seed on file, then re-grade.',
+   killLayer:2,
+   atom:{ id:'SIGMA-R16', role:'Numeric', title:'σ figures · quarantined at C1',
+     claim:'The 5.7–6.35σ figures sit in the penalty box at C1 (repetition-grade) until an independent re-run confirms them. Flag R-16 carries forward.',
+     markers:{ home:'Audit', objectType:'Quarantined figures', commitment:'Working', standing:'Quarantined', evidenceGrade:'C (unreproduced)' },
+     neighbors:[
+       n('R-16','audit','prior flag R-16','carries',2),
+       n('REPRO-DUE','receipt','re-run owed','awaits',2)
+     ] } },
+
+ { type:'AUDIT', paper:'Fruits instrument',
+   text:'Diagnostic pilot — 32 synthetic episodes x2 runs: perfectly repeatable (max diff 0.000000) but non-discriminating — legacy gate admits 5/5 neutral and 9/9 counterfeit; target Fruit strongest isolated increase 0/9; all-zero vector admitted at 0.5',
+   domain:'Audit', family:'Instrument diagnostics', status:'OPEN', receipt:'FRUITS_REVIEW run_20261217 · SHA256 6ac1a8a9…',
+   layer:2, clevel:1, penalty:'none',
+   killtest:'An independently-labeled longitudinal set on which the instrument beats decoys; until then it stays quarantined.',
+   killLayer:2,
+   atom:{ id:'AUDIT-FRUITS-DIAG', role:'Audit', title:'Fruits instrument · diagnostic pilot',
+     claim:'The fruits text-scorer is repeatable but does not distinguish the nine Fruits: neutral and counterfeit examples pass the legacy gate at 100%, and the target Fruit is never the strongest isolated signal (0/9). The all-zero vector is admitted at 0.5 — missing evidence must remain unknown, not pass. Quarantined until independently labeled data says otherwise; the scoring formula is unchanged pending review.',
+     markers:{ home:'Audit', objectType:'Instrument diagnostic', commitment:'Open', standing:'Quarantined', evidenceGrade:'B (synthetic pilot, deterministic reruns)' },
+     neighbors:[
+       n('TheophysicsFruits.lean','claim','TheophysicsFruits.lean (PROSE row)','now_diagnosed',2),
+       n('ZERO-VECTOR','audit','all-zero admitted at 0.5 — gate math bug','flags',2),
+       n('RERUN','receipt','python -B run_review.py · input SHA256 on file','reproduces',2)
+     ] } },
+
+ { type:'AUDIT', paper:'ISO registry',
+   text:'Registry pages 001–061 on file (27 pages housed in the Consilient 2026-12-16) — graded: 038 C7 · 043/044/045 C7 first pass · 046 C4; the rest await the sharpshooter audit',
+   domain:'Audit', family:'Registry standing', status:'OPEN', receipt:'registry · iso-series/ · housed 2026-12-16',
+   layer:2, clevel:0, penalty:'none',
+   killtest:'Run every older page through the sharpshooter check (mapping fixed before fit? misfits recorded?) — division 10’s standing next task.',
+   killLayer:2,
+   atom:{ id:'AUDIT-REGISTRY', role:'Audit', title:'Registry grading standing',
+     claim:'The isomorphism registry now lives in this house. Grading is deliberately behind shelving: five pages graded; the remainder sit at C0 — unweighed, not rejected — until each earns its rung.',
+     markers:{ home:'Audit', objectType:'Registry standing', commitment:'Canonical', standing:'Open', evidenceGrade:'— (standing count)' },
+     neighbors:[
+       n('ISO-038.DG','claim','Decay ↔ Restoring Grace','graded_C7',2),
+       n('ISO-043.formation_error','lean','ISO-043 · first pass','graded_C7',2),
+       n('AUDIT-C9C10-ZERO','audit','C9/C10 count','sibling',2),
+       n('SHARP-PASS','audit','sharpshooter audit owed','blocks',2)
+     ] } },
+
+ { type:'EVIDENCE', paper:'WVW · consilience lines',
+   text:'Shema convergence — Deut 6:4 (C-020) × Maimonides (C-021) × Qurʼan 112 (C-006) × Nicene Creed (C-001): three traditions, three scriptures, different centuries, one confessed God',
+   domain:'Worldview', family:'Consilience lines', status:'DRAFT', receipt:'00_CONSILIENCE_SIMPLE.md · two-line format',
+   layer:4, clevel:3, penalty:'none',
+   killtest:'Trace the independence: shared source-dependence between any two traditions demotes C3 → C2.',
+   killLayer:4,
+   atom:{ id:'WVW-SHEMA-LINE', role:'Evidence', title:'The Shema convergence line',
+     claim:'Doesnʼt prove alone: Deut 6:4 by itself doesnʼt establish one personal God. Converges with: Maimonidesʼ Principles, Qurʼan 112, the Nicene Creed — independent traditions confessing one addressable, lovable God. Points away: filed with the line, not hidden.',
+     markers:{ home:'Worldview', objectType:'Convergence line', commitment:'CANDIDATE_DRAFT', standing:'Draft', evidenceGrade:'B (four-question test passed)' },
+     neighbors:[
+       n('C-020','premise','Deut 6:4 · Shema','states',4),
+       n('C-021','premise','Maimonidesʼ Principles','agrees',4),
+       n('C-006','premise','Qurʼan 112','agrees',4),
+       n('C-001','premise','Nicene Creed','agrees',4)
+     ] } },
+
+ { type:'CLAIM', paper:'WVW · consilience lines',
+   text:'Fine-tuning convergence bundle — fine-tuning × intelligibility × consciousness × moral argument × resurrection case, different fields, same direction; points-away list filed (hiddenness, evil)',
+   domain:'Worldview', family:'Consilience lines', status:'DRAFT', receipt:'00_CONSILIENCE_SIMPLE.md · guardrail applied',
+   layer:1, clevel:4, penalty:'none',
+   killtest:'Guardrail: the frameworkʼs own outputs (Master Equation, χ mappings) count as ONE line — shared assumptions. A fair opponent must admit each line exists.',
+   killLayer:1,
+   atom:{ id:'WVW-FT-BUNDLE', role:'Claim', title:'The fine-tuning convergence bundle',
+     claim:'Doesnʼt prove alone: fine-tuning doesnʼt prove God. Converges with: intelligibility of the universe to mathematics, consciousness, the moral argument, the historical resurrection case — different fields and methods leaning the same way. Points away: divine hiddenness, the problem of evil — answered, not hidden.',
+     markers:{ home:'Worldview', objectType:'Convergence bundle', commitment:'CANDIDATE_DRAFT', standing:'Draft', evidenceGrade:'B (guardrail applied)' },
+     neighbors:[
+       n('GUARDRAIL','audit','framework outputs = one line','counts_as',2),
+       n('POINTS-AWAY','audit','hiddenness · evil','filed_with',1),
+       n('LADDER-C4','premise','C4 · cross-method','earned_at',3)
+     ] } }
+];
+
+var PAPER_NAME = 'Master Equation (canon)';
+PAPER_ROWS.forEach(function(r){ r.paper = PAPER_NAME; });
+
+window.LEDGER = {
+  paper:  { label:'Master Equation (canon paper)', rows: PAPER_ROWS },
+  corpus: { label:'Whole corpus · every witness on file', rows: PAPER_ROWS.concat(CORPUS_EXTRA).concat(PIECES_ROWS).concat(INTAKE_ROWS) }
+};
+
+var LANE_TYPES = { ALL:null, CLAIMS:['CLAIM'], PROOFS:['PROOF'], EVIDENCE:['EVIDENCE'], LEAN:['LEAN'],
+                   NUMERIC:['NUMERIC'], AUDIT:['AUDIT'], OBJECTION:['OBJECTION'], PREDICTION:['PREDICTION'],
+                   RULING:['RULING'], INTAKE:['INTAKE'] };
+var state = { scope:'corpus', lane:'ALL', layer:'ALL', minC:-1, query:'', sel:0 };
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function $(id){ return document.getElementById(id); }
+function rows(){ return window.LEDGER[state.scope].rows; }
+function weight(r){ return r.layer * (r.clevel + 1) + PEN[r.penalty]; }
+function killOK(r){ return r.killLayer === r.layer; }
+
+/* id → row index (for linked graph nodes) */
+function indexByAtomId(){
+  var m = {};
+  window.LEDGER.corpus.rows.forEach(function(r, i){ m[r.atom.id] = i; });
+  return m;
+}
+
+/* ── LADDER PANEL ── */
+function renderLadder(){
+  var rh = '<button class="rung all'+(state.minC<0?' on':'')+'" data-c="-1"><b>ALL</b><span>every level</span></button>'
+    + LADDER.map(function(name, i){
+      return '<button class="rung'+(i===state.minC?' on':'')+'" data-c="'+i+'"><b>C'+i+'</b><span>'+esc(name)+'</span></button>';
+    }).join('');
+  $('rungs').innerHTML = rh;
+  Array.prototype.forEach.call($('rungs').children, function(b){
+    b.addEventListener('click', function(){ state.minC = +b.dataset.c; renderLadder(); renderTable(); });
+  });
+
+  var lh = '<button class="lchip lall'+(state.layer==='ALL'?' on':'')+'" data-layer="ALL"><b>ALL LAYERS</b><span>the warrant stack</span><em>what holds each kind of truth up</em></button>';
+  [1,2,3,4,5].forEach(function(L){
+    lh += '<button class="lchip lk-'+L+(state.layer===''+L?' on':'')+'" data-layer="'+L+'"><b>'+LAYERS[L]+'</b><span>Ring 0 · '+RING0[L]+'</span><em></em></button>';
+  });
+  $('layerrow').innerHTML = lh;
+  Array.prototype.forEach.call($('layerrow').children, function(b){
+    b.addEventListener('click', function(){ state.layer = b.dataset.layer; renderLadder(); renderTable(); });
+  });
+}
+function markCurRung(r){
+  Array.prototype.forEach.call($('rungs').children, function(b, i){
+    b.classList.toggle('cur', !!r && (+b.dataset.c) === r.clevel);
+  });
+}
+
+/* ── TABLE ── */
+function rowVisible(r){
+  var lt = LANE_TYPES[state.lane];
+  if (lt && lt.indexOf(r.type) === -1) return false;
+  if (state.layer !== 'ALL' && r.layer !== +state.layer) return false;
+  if (r.clevel < state.minC) return false;
+  if (state.query){
+    var hay = (r.type+' '+r.text+' '+r.domain+' '+r.family+' '+r.status+' '+r.receipt+' '+(r.paper||'')).toLowerCase();
+    if (hay.indexOf(state.query) === -1) return false;
+  }
+  return true;
+}
+
+function renderHead(){
+  var cols = state.scope === 'corpus'
+    ? ['#','Paper','Type','Text','Classification','Status','L','C','Pen','Receipt']
+    : ['#','Type','Text','Classification','Status','L','C','Pen','Receipt'];
+  $('theadRow').firstElementChild.innerHTML = cols.map(function(c){ return '<th>'+esc(c)+'</th>'; }).join('');
+}
+
+function renderTable(){
+  renderHead();
+  var rs = rows(), html = '', visible = 0;
+  rs.forEach(function(r, i){
+    if (!rowVisible(r)) return;
+    visible++;
+    var pen = r.penalty !== 'none' ? '<span class="clvl warn">'+esc(r.penalty)+'</span>' : '<span style="color:var(--dim)">—</span>';
+    html += '<tr data-idx="'+i+'"'+(i===state.sel?' class="sel"':'')+'>'
+      + '<td class="num">'+(i+1)+'</td>'
+      + (state.scope==='corpus' ? '<td class="ppr">'+esc(r.paper||'')+'</td>' : '')
+      + '<td><span class="chip chip-'+r.type+'">'+r.type+'</span></td>'
+      + '<td class="txt">'+esc(r.text)+'</td>'
+      + '<td class="cls">'+esc(r.domain)+' · '+esc(r.family)+'</td>'
+      + '<td><span class="smini st-'+r.status+'">'+r.status+'</span></td>'
+      + '<td><span class="lyr lyr-'+r.layer+'">L'+r.layer+'</span></td>'
+      + '<td><span class="clvl">C'+r.clevel+'</span></td>'
+      + '<td>'+pen+'</td>'
+      + '<td class="rcpt">'+esc(r.receipt)+'</td>'
+      + '</tr>';
+  });
+  if (!visible) html = '<tr class="empty-row"><td colspan="10">no rows match the current lane / layer / ladder / filter</td></tr>';
+  $('tbody').innerHTML = html;
+  $('ledgerTitle').textContent = 'Ledger · ' + window.LEDGER[state.scope].label;
+  $('ledgerCount').textContent = visible + ' / ' + rs.length + ' rows · source order';
+  Array.prototype.forEach.call($('tbody').querySelectorAll('tr[data-idx]'), function(tr){
+    tr.addEventListener('click', function(){ selectRow(+tr.dataset.idx, true); });
+  });
+}
+
+/* ── FACE CARD ── */
+function renderFace(r){
+  var a = r.atom;
+  $('fEyebrow').textContent = a.id + ' · ' + a.role;
+  $('fTitle').textContent = a.title;
+  $('fClaim').textContent = a.claim;
+  var b = $('fBadge');
+  b.textContent = r.status;
+  b.className = 'badge st-' + r.status;
+
+  var penTxt = r.penalty !== 'none' ? ' · ' + PEN_LABEL[r.penalty] : '';
+  $('fWarrant').innerHTML = [
+    ['LAYER', LAYERS[r.layer]],
+    ['RING 0', RING0[r.layer]],
+    ['CONSILIENCE', 'C'+r.clevel+' · '+LADDER[r.clevel]+penTxt],
+    ['AUTO FILLS', 'lane ' + r.type + ' · status ' + r.status + ' · receipt'],
+    ['HOME', a.markers.home],
+    ['OBJECT TYPE', a.markers.objectType],
+    ['COMMITMENT', a.markers.commitment],
+    ['STANDING', a.markers.standing],
+    ['EVIDENCE GRADE', a.markers.evidenceGrade],
+    ['PAPER', r.paper || '—'],
+    ['KILL TEST LAYER', 'L'+r.killLayer+' ('+LAYERS[r.killLayer].split('· ')[1]+')'],
+    ['MANUAL FIELDS', 'layer · clevel · penalty · killtest']
+  ].map(function(m){
+    return '<div class="marker"><div class="mk">'+esc(m[0])+'</div><div class="mv">'+esc(m[1])+'</div></div>';
+  }).join('');
+
+  $('fKill').textContent = r.killtest;
+  var kf = $('fKillFlag');
+  if (killOK(r)) { kf.textContent = 'KILL TEST AT LAYER ✓'; kf.className = 'kflag ok'; }
+  else { kf.textContent = 'WRONG-LAYER KILL TEST · L'+r.killLayer+' test vs L'+r.layer+' claim'; kf.className = 'kflag bad'; }
+
+  $('fWeight').textContent = weight(r);
+  $('fWeightFormula').textContent = '= L'+r.layer+' × (C'+r.clevel+'+1) ' + (PEN[r.penalty] ? (PEN[r.penalty] > 0 ? '+' : '') + PEN[r.penalty] + ' (' + r.penalty + ')' : '+ 0');
+}
+
+/* ── WARRANT FLOW GRAPH ──
+   left = support (premise/claim) · right = warrant (proof/evidence/lean/receipt)
+   top = L5 readings (dashed belief edges) · bottom = audits & objections (red)  */
+var ROLE_OF_TYPE = { CLAIM:'claim', PROOF:'proof', EVIDENCE:'evidence', LEAN:'lean', AUDIT:'audit',
+                     NUMERIC:'proof', OBJECTION:'objection', PREDICTION:'prediction', RULING:'ruling',
+                     INTAKE:'receipt' };
+
+function layoutPos(g, i, count, groupCounts){
+  if (g.role === 'audit' || g.role === 'objection'){
+    var b = groupCounts.bottom.indexOf(i);
+    return { x: 22 + (b+1) * 56 / (groupCounts.bottom.length + 1), y: 86 };
+  }
+  if (g.layer === 5){
+    var t = groupCounts.top.indexOf(i);
+    return { x: 22 + (t+1) * 56 / (groupCounts.top.length + 1), y: 14 };
+  }
+  if (g.role === 'premise' || g.role === 'claim'){
+    var l = groupCounts.left.indexOf(i);
+    return { x: 10, y: 10 + (l+1) * 80 / (groupCounts.left.length + 1) };
+  }
+  var rr = groupCounts.right.indexOf(i);
+  return { x: 84, y: 10 + (rr+1) * 80 / (groupCounts.right.length + 1) };
+}
+
+function renderGraph(r){
+  var stage = $('stage');
+  stage.querySelectorAll('.gnode').forEach(function(n){ n.remove(); });
+  $('edges').innerHTML = '';
+  var idmap = indexByAtomId();
+
+  var centerRole = ROLE_OF_TYPE[r.type] || 'claim';
+  var center = document.createElement('div');
+  center.className = 'gnode center k-' + centerRole + ' lk-' + r.layer;
+  center.style.left = '50%'; center.style.top = '50%';
+  center.innerHTML = '<div class="nid">'+esc(r.atom.id)+'</div>'
+    + '<div class="nt">'+esc(r.atom.title)+'</div>'
+    + '<div class="nrole">'+esc(centerRole)+' · L'+r.layer+' · C'+r.clevel+'</div>'
+    + '<div class="nlayer">L'+r.layer+'</div>';
+  stage.appendChild(center);
+
+  var nb = r.atom.neighbors;
+  var groups = { top: [], bottom: [], left: [], right: [] };
+  nb.forEach(function(g, i){
+    if (g.role === 'audit' || g.role === 'objection') groups.bottom.push(i);
+    else if (g.layer === 5) groups.top.push(i);
+    else if (g.role === 'premise' || g.role === 'claim') groups.left.push(i);
+    else groups.right.push(i);
+  });
+
+  nb.forEach(function(g, i){
+    var p = layoutPos(g, i, nb.length, groups);
+    var el = document.createElement('div');
+    var linked = idmap[g.id] !== undefined;
+    el.className = 'gnode k-' + g.role + ' lk-' + g.layer + (linked ? ' link' : '');
+    el.style.left = p.x + '%'; el.style.top = p.y + '%';
+    el.dataset.layer = g.layer; el.dataset.edge = g.edge;
+    el.innerHTML = '<div class="nid">'+esc(g.id)+'</div>'
+      + '<div class="nt">'+esc(g.title)+'</div>'
+      + '<div class="nrole">'+esc(g.role)+(linked ? ' · ↗' : '')+'</div>'
+      + '<div class="nlayer">L'+g.layer+'</div>';
+    if (linked){
+      el.title = 'open ' + g.id;
+      el.addEventListener('click', function(){ selectRow(idmap[g.id], true); });
+    }
+    stage.appendChild(el);
+  });
+  requestAnimationFrame(drawEdges);
+}
+
+function drawEdges(){
+  if (window.innerWidth < 1080) return;
+  var stage = $('stage'), svg = $('edges');
+  var sr = stage.getBoundingClientRect();
+  var center = stage.querySelector('.gnode.center');
+  if (!center) return;
+  var cr = center.getBoundingClientRect();
+  var cx = cr.left + cr.width/2 - sr.left, cy = cr.top + cr.height/2 - sr.top;
+  var selRow = rows()[state.sel] || {};
+  var out = '';
+  stage.querySelectorAll('.gnode:not(.center)').forEach(function(el){
+    var r = el.getBoundingClientRect();
+    var x = r.left + r.width/2 - sr.left, y = r.top + r.height/2 - sr.top;
+    var mx = (cx + x)/2;
+    var cls = 'edge';
+    if (el.classList.contains('k-audit') || el.classList.contains('k-objection')) cls += ' bad';
+    else if (selRow.layer && +el.dataset.layer === 5 && selRow.layer !== 5) cls += ' belief';
+    out += '<path class="'+cls+'" d="M'+x+','+y+' C'+mx+','+y+' '+mx+','+cy+' '+cx+','+cy+'"/>';
+    var lx = (x + cx)/2, ly = (y + cy)/2 - 6;
+    var lbl = cls.indexOf('belief') > -1 ? 'explains-belief' : (el.dataset.edge || '');
+    out += '<text class="edge-label" x="'+lx+'" y="'+ly+'" text-anchor="middle">'+esc(lbl)+'</text>';
+  });
+  svg.innerHTML = out;
+}
+
+/* ── SELECTION / CONTROLS ── */
+function selectRow(i, scroll){
+  state.sel = i;
+  var rs = rows();
+  if (!rs[i]) return;
+  document.querySelectorAll('#tbody tr').forEach(function(tr){
+    tr.classList.toggle('sel', +tr.dataset.idx === i);
+  });
+  renderFace(rs[i]);
+  renderGraph(rs[i]);
+  markCurRung(rs[i]);
+  if (scroll) $('pane').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+$('scopeSeg').querySelectorAll('button').forEach(function(b){
+  b.addEventListener('click', function(){
+    if (b.dataset.scope === state.scope) return;
+    $('scopeSeg').querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    state.scope = b.dataset.scope; state.sel = 0;
+    renderTable(); selectRow(0, false);
+  });
+});
+function wirePills(groupId, key){
+  $(groupId).querySelectorAll('.pill').forEach(function(b){
+    b.addEventListener('click', function(){
+      $(groupId).querySelectorAll('.pill').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      state[key] = b.dataset[key === 'lane' ? 'lane' : key];
+      renderTable();
+      if (!$('tbody').querySelector('tr.sel')){ var f = $('tbody').querySelector('tr[data-idx]'); if (f) selectRow(+f.dataset.idx, false); }
+    });
+  });
+}
+wirePills('laneGroup','lane');
+$('filterBox').addEventListener('input', function(e){
+  state.query = e.target.value.trim().toLowerCase(); renderTable();
+});
+
+function setFlipped(v){
+  $('pane').classList.toggle('flipped', v);
+  $('turnBtn').textContent = v ? 'Turn the atom back → face card' : 'Turn the atom over → full evidence graph';
+  if (v) setTimeout(drawEdges, 60);
+}
+$('turnBtn').addEventListener('click', function(){ setFlipped(!$('pane').classList.contains('flipped')); });
+$('turnBackBtn').addEventListener('click', function(){ setFlipped(false); });
+window.addEventListener('resize', drawEdges);
+
+renderLadder();
+renderTable();
+selectRow(0, false);
+setTimeout(drawEdges, 80);
+
+})();
+</script>
+</body>
+</html>

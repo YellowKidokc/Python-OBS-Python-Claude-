@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIVE CALLS — the calls, the records</title><style>
+:root{--ink:#e6e4dc;--mute:#9c9a92;--line:#2c2c2a;--bg:#0f0f0e;--card:#181817;--acc:#afa9ec;--acc2:#5dcaa5;--get:#85b7eb;--post:#fac775;--red:#e24b4a;--warn:#f0997b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:960px;margin:0 auto;padding:36px 24px 80px}a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:30px;font-weight:600;margin:0 0 4px}h2{font-size:21px;font-weight:600;margin:36px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+p{margin:0 0 12px}.meta{color:var(--mute);font-size:14px;margin-bottom:20px}.small{font-size:14px;color:var(--mute)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#232322;padding:1px 5px;border-radius:4px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin-right:6px;white-space:nowrap}
+.t-live{background:#04342c;color:#9fe1cb}.t-hub{background:#26215c;color:#cecbf6}.t-ext{background:#2c2c2a;color:#d3d1c7}.t-down{background:#4a1b0c;color:#f5c4b3}
+.qrow{display:grid;grid-template-columns:48px 1fr 1fr 190px;gap:10px;align-items:start;padding:12px 10px;border-bottom:1px solid var(--line)}
+.qrow:hover{background:var(--card)}.qrow .n{color:var(--mute);font-size:14px}.qrow .q{font-weight:600}.qrow .q .path{display:block;font-weight:400;font-size:13px;color:var(--mute);font-family:ui-monospace,Menlo,Consolas,monospace;margin-top:2px}.qrow .a{color:var(--mute);font-size:14px}
+.qwrap{border-bottom:1px solid var(--line)}.qwrap .qrow{border-bottom:0}
+.yaml[hidden]{display:none}pre{background:#0b0b0a;border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13px;line-height:1.5;overflow-x:auto;white-space:pre-wrap;margin:0 10px 14px 58px}
+.codebtn{font:600 12px ui-monospace,Menlo,Consolas,monospace;padding:3px 8px;margin:0 3px 3px 0;border-radius:999px;border:1px solid var(--line);background:#232322;color:var(--ink);cursor:pointer}.codebtn:hover{border-color:var(--acc)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.dot.up{background:var(--acc2)}.dot.down{background:var(--red)}.dot.unk{background:var(--mute)}
+.rule{border-left:3px solid var(--acc2);padding:10px 14px;background:var(--card);margin:14px 0;border-radius:0 8px 8px 0}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}.pill{font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}.pill:hover{border-color:var(--acc)}
+.glyph-small{vertical-align:middle;margin-right:6px}
+nav.crumbs{font-size:14px;color:var(--mute);margin-bottom:16px}
+@media(max-width:720px){.qrow{grid-template-columns:36px 1fr}.qrow .a,.qrow .s{display:none}pre{margin-left:10px}}
+</style></head>
+<body><main>
+<nav class="crumbs"><a href="/">← File Intelligence Hub</a></nav>
+<header><h1>LIVE CALLS</h1>
+<p class="meta">Every service this program runs, as one CHAPEL row each — the call on the left, the code button for its record on the right. Rows served by this hub answer <em>live</em>; rows on other ports report reachability, and the curl to read them yourself. The browser blocks cross-origin reads — that is a rule, not a failure. Nothing here is a ruling.</p></header>
+
+<div class="pills"><button class="pill" id="recheck">↻ recheck all</button><span class="small" id="allstat" style="align-self:center"></span></div>
+<div id="qlist"></div>
+
+<h2>House rules</h2>
+<div class="rule">Same-origin calls (this hub serves them) return their real JSON, pretty-printed, on the record. Cross-origin calls prove <em>reachability</em> only — an opaque answer means something is alive on that port, but the browser will not read its body. Run the printed <code>curl</code> from any terminal for the full record. A <b>DOWN</b> row is data: either the app is closed, or it has not been launched yet — the launcher bats are in the repo under <code>workflows/APPS</code>.</div>
+<p class="small">Format after CHAPEL — Ten Questions, One Record · rows numbered · station tags: <span class="tag t-hub">HUB</span> served by this hub · <span class="tag t-ext">EXTERN</span> another port · <span class="tag t-live">LIVE</span> answered on this page · <span class="tag t-down">DOWN</span> nothing answered.</p>
+</main>
+<script>
+var CALLS=[
+ {n:'01',code:'FIS',name:'FIS API · root',path:'GET http://localhost:10000/',kind:'ext',url:'http://localhost:10000/',note:'the FastAPI control plane — the hub is FIS online when this answers'},
+ {n:'02',code:'VLT',name:'Vault bridge · health',path:'POST /__vault {"action":"health"}',kind:'hub',opts:{method:'POST',headers:{'Content-Type':'application/json','X-FIS-Vault':'1'},body:'{"action":"health"}'},note:'the hub-side bridge to the local vault — the sidebar pill pings this same call every minute'},
+ {n:'03',code:'ENG',name:'Page Engine · health',path:'GET /engine/api/health',kind:'hub',opts:{},note:'the Faith Through Physics Page Engine, proxied through this hub from :8971'},
+ {n:'04',code:'ATL',name:'Atlas data · shared dataset',path:'GET /atlas/atlas-data.js',kind:'atlas',opts:{},note:'the one shared dataset behind every Click-Down Atlas level'},
+ {n:'05',code:'HUB',name:'This hub · dashboard',path:'GET /',kind:'hubtext',opts:{},note:'the File Intelligence Hub itself'},
+ {n:'06',code:'IRN',name:'The Iron Chain · AXIOM-REACT',path:'GET http://127.0.0.1:5001/',kind:'ext',url:'http://127.0.0.1:5001/',note:'the axiom navigator — flagship'},
+ {n:'07',code:'MRL',name:'Moral Coherence Project',path:'GET http://127.0.0.1:5000/',kind:'ext',url:'http://127.0.0.1:5000/',note:'the physics of cultural decoherence'},
+ {n:'08',code:'PED',name:'Page Engine · direct',path:'GET http://127.0.0.1:8971/api/health',kind:'ext',url:'http://127.0.0.1:8971/api/health',note:'the engine on its own port, unproxied'},
+ {n:'09',code:'DOC',name:'FIS API · OpenAPI docs',path:'GET http://localhost:10000/docs',kind:'ext',url:'http://localhost:10000/docs',note:'every route the FIS API admits, as written by the API itself'}];
+var glyph=function(col){return '<svg class="glyph-small" viewBox="0 0 22 22" width="22" height="22" role="img" aria-label="call"><circle cx="11" cy="11" r="9" fill="none" stroke="#9c9a92" stroke-width="1.2"/><line x1="11" y1="2" x2="11" y2="20" stroke="'+col+'" stroke-width="2"/></svg>'};
+var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
+var list=document.getElementById('qlist');
+list.innerHTML=CALLS.map(function(c,i){
+ var col=c.path.indexOf('POST')===0?'var(--post)':'var(--get)';
+ var tag=c.kind==='ext'?'<span class="tag t-ext">EXTERN</span>':'<span class="tag t-hub">HUB</span>';
+ return '<div class="qwrap" id="qw-'+c.n+'"><div class="qrow"><span class="n">'+c.n+'</span>'
+  +'<span class="q">'+glyph(col)+esc(c.name)+'<span class="path">'+esc(c.path)+'</span></span>'
+  +'<span class="a" id="sta-'+i+'"><span class="dot unk"></span>'+tag+'<span id="lbl-'+i+'">unchecked</span></span>'
+  +'<span class="s"><button class="codebtn" data-t="y-'+i+'" title="run the call · show the record">'+c.code+'</button></span></div>'
+  +'<pre class="yaml" id="y-'+i+'" hidden></pre></div>'}).join('');
+function status(i,cls,label){document.getElementById('sta-'+i).innerHTML='<span class="dot '+cls+'"></span>'+(CALLS[i].kind==='ext'?'<span class="tag t-ext">EXTERN</span>':'<span class="tag t-hub">HUB</span>')+'<span>'+label+'</span>'}
+function curlOf(c){return c.kind==='ext'?'curl -s '+c.url:"curl -s -X "+(c.opts.method||'GET')+" '"+location.origin+c.path.split(' ')[0]+"'"+(c.opts.body?" -H 'Content-Type: application/json' -d '"+c.opts.body+"'":'')}
+function noteBlock(c){return '\n# '+(c.note||'')+'\n'}
+function run(i){
+ var c=CALLS[i],pre=document.getElementById('y-'+i);
+ pre.textContent='calling '+c.path+' …';
+ if(c.kind==='ext'){
+  fetch(c.url,{mode:'no-cors'}).then(function(r){
+   status(i,'up','reachable');
+   pre.textContent='request  · '+c.path+'\nstatus   · something answered on that port (opaque — cross-origin read blocked by the browser rule)\n'+noteBlock(c)+'record  · run for the full body:\n\n  '+curlOf(c)+'\n';
+  }).catch(function(){
+   status(i,'down','DOWN');
+   pre.textContent='request  · '+c.path+'\nstatus   · DOWN — nothing answered. Launch it (workflows\\APPS) and recheck.\n'+noteBlock(c)+'when it is up:\n\n  '+curlOf(c)+'\n'});
+  return}
+ fetch(c.path.split(' ')[0],c.opts).then(function(r){
+  var ct=r.headers.get('content-type')||'';
+  if(c.kind==='atlas'){return r.text().then(function(t){
+   status(i,'up',(Math.round(t.length/1024))+' KB · LIVE');
+   pre.textContent='request  · '+c.path+'\nstatus   · 200 OK · '+t.length.toLocaleString()+' bytes\n'+noteBlock(c)+'record  · header of the shared dataset:\n\n'+t.split('\n').slice(0,5).join('\n')+'\n'});return r}
+  if(c.kind==='hubtext'){return r.text().then(function(t){
+   var m=t.match(/<title>([^<]*)<\/title>/);
+   status(i,'up','LIVE');
+   pre.textContent='request  · '+c.path+'\nstatus   · 200 OK\n'+noteBlock(c)+'record  · <title>'+(m?m[1]:'(untitled)')+'</title> · '+t.length.toLocaleString()+' bytes\n'});return r}
+  return r.text().then(function(t){
+   var body;try{body=JSON.stringify(JSON.parse(t),null,2)}catch(e){body=t}
+   status(i,'up',r.status+' · LIVE');
+   pre.textContent='request  · '+c.path+'\nstatus   · '+r.status+' '+(r.statusText||'OK')+(ct?' · '+ct.split(';')[0]:'')+'\n'+noteBlock(c)+'record  · response body:\n\n'+body+'\n'})}).catch(function(e){
+  status(i,'down','DOWN');
+  pre.textContent='request  · '+c.path+'\nstatus   · DOWN — '+e.message+'\n'+noteBlock(c)})}
+document.querySelectorAll('.codebtn').forEach(function(b){
+ b.addEventListener('click',function(){
+  var i=+b.dataset.t.slice(2),pre=document.getElementById('y-'+i);
+  if(pre.hasAttribute('hidden')){pre.removeAttribute('hidden');run(i)}else{pre.setAttribute('hidden','')}})});
+document.getElementById('recheck').addEventListener('click',function(){
+ document.getElementById('allstat').textContent='checking…';
+ var done=0,up=0;
+ CALLS.forEach(function(c,i){
+  var ping=c.kind==='ext'?fetch(c.url,{mode:'no-cors'}):fetch(c.path.split(' ')[0],{method:c.opts.method||'GET',headers:c.opts.headers,body:c.opts.body});
+  ping.then(function(){status(i,'up',c.kind==='ext'?'reachable':'LIVE');up++}).catch(function(){status(i,'down','DOWN')})
+   .finally(function(){done++;if(done===CALLS.length)document.getElementById('allstat').textContent=up+' / '+CALLS.length+' answering'})})});
+</script>
+</body></html>

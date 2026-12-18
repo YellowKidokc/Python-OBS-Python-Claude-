@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Consilience Atlas — Paper Atom Evidence Graph Prototype</title>
+<style>
+:root{
+  --bg:#0b0d12;--panel:#141923;--panel2:#1a2130;--line:#2b3546;--ink:#e9eef7;--mut:#8f9db2;--dim:#5f6c80;
+  --gold:#d9a94a;--cyan:#49b4e0;--green:#63c991;--purple:#9c86ef;--red:#d86b70;--orange:#e39a67;--blue:#76a7ff;
+  --shadow:0 16px 48px rgba(0,0,0,.38);--mono:ui-monospace,"Cascadia Code",Consolas,monospace;--sans:Inter,Segoe UI,Arial,sans-serif;
+}
+*{box-sizing:border-box} html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+body{min-height:100vh;background-image:linear-gradient(rgba(73,180,224,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(73,180,224,.035) 1px,transparent 1px);background-size:28px 28px}
+button{font:inherit}.mono{font-family:var(--mono)}
+.topbar{position:sticky;top:0;z-index:40;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 18px;background:rgba(11,13,18,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.brand{font:700 12px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)} .brand small{display:block;color:var(--dim);font-size:9px;margin-top:4px;letter-spacing:.1em}
+.controls{display:flex;gap:7px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--panel);color:var(--mut);border-radius:8px;padding:8px 11px;cursor:pointer;font:600 11px var(--mono);letter-spacing:.04em}.btn:hover,.btn.on{border-color:var(--cyan);color:var(--cyan)}
+.shell{max-width:1460px;margin:0 auto;padding:22px 22px 70px}
+.note{font-size:12px;color:var(--mut);line-height:1.55;margin-bottom:14px}.note b{color:var(--ink)}
+/* FACE */
+.face{position:relative;background:linear-gradient(145deg,#151b27,#10151e);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.face-head{padding:22px 24px 16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:18px}
+.eyebrow{font:700 10px var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--gold)}h1{margin:7px 0 5px;font-size:27px}.claimline{max-width:95ch;font-size:15px;line-height:1.65;color:#d8dfeb}.status{align-self:start;border:1px solid rgba(99,201,145,.45);background:rgba(99,201,145,.08);color:var(--green);border-radius:9px;padding:9px 12px;font:700 11px var(--mono);white-space:nowrap}
+.markers{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:1px;background:var(--line)}.marker{background:var(--panel);padding:10px 12px;min-height:58px}.mk{font:700 9px var(--mono);color:var(--dim);letter-spacing:.08em}.mv{font-size:12px;margin-top:4px;line-height:1.35}.mv strong{color:var(--ink)}
+.turn{width:100%;border:0;border-top:1px solid var(--line);background:linear-gradient(90deg,rgba(217,169,74,.07),rgba(73,180,224,.05));color:var(--gold);padding:13px;cursor:pointer;font:700 11px var(--mono);letter-spacing:.13em;text-transform:uppercase}.turn:hover{background:rgba(217,169,74,.11)}
+/* GRAPH */
+.evidence-wrap{margin-top:16px;display:none}.evidence-wrap.open{display:block}
+.evidence-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 2px 10px}.evidence-title{font-size:19px;font-weight:700}.evidence-sub{font-size:12px;color:var(--mut);max-width:88ch;line-height:1.5}
+.legend{display:flex;gap:9px;flex-wrap:wrap;font:600 10px var(--mono);color:var(--mut)}.lg{display:flex;align-items:center;gap:5px}.dot{width:8px;height:8px;border-radius:50%}
+.stage{position:relative;height:780px;border:1px solid var(--line);border-radius:16px;background:rgba(15,20,29,.9);overflow:hidden;box-shadow:var(--shadow)}
+.zlabel{position:absolute;font:700 9px var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--dim);z-index:4}.z-ground{left:20px;top:16px}.z-anchor{left:42%;top:16px}.z-proof{right:20px;top:16px}.z-evidence{left:20px;bottom:16px}.z-audit{left:43%;bottom:16px}.z-out{right:20px;bottom:16px}
+svg.edges{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}.edge{fill:none;stroke:#66758b;stroke-width:1.4;opacity:.38}.edge.hot{stroke:var(--cyan);stroke-width:2.4;opacity:.95}.edge.bad{stroke:var(--red);stroke-dasharray:6 5}.edge.bridge{stroke:var(--purple);stroke-dasharray:4 4}.edge.external{stroke:var(--gold)}
+.node{position:absolute;z-index:3;width:220px;min-height:92px;padding:11px 12px;border-radius:11px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--k,var(--cyan));cursor:pointer;box-shadow:0 7px 18px rgba(0,0,0,.2);transition:.12s ease}.node:hover,.node.sel{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.32);border-color:var(--k)}.node.dim{opacity:.18}.nid{font:700 9px var(--mono);letter-spacing:.09em;color:var(--k)}.nt{font-weight:700;font-size:13px;margin:4px 0}.nb{font-size:11px;line-height:1.42;color:var(--mut)}.nmeta{margin-top:7px;font:600 9px var(--mono);color:var(--dim)}
+.k-premise{--k:var(--gold)}.k-claim{--k:var(--cyan)}.k-evidence{--k:var(--blue)}.k-proof{--k:var(--green)}.k-anchor{--k:var(--purple)}.k-audit{--k:var(--red)}.k-verdict{--k:var(--orange)}.k-downstream{--k:#a7b3c5}
+.centerClaim{width:280px;min-height:120px;background:linear-gradient(145deg,rgba(73,180,224,.10),var(--panel));border-width:1.5px}
+/* fixed positions */
+#p1{left:4%;top:105px}#p2{left:4%;top:245px}#src{left:4%;top:565px}
+#anchor{left:40%;top:70px}#claim{left:39%;top:275px}#audit{left:40%;top:585px}
+#d1{right:4%;top:105px}#d2{right:4%;top:245px}#receipt{right:4%;top:405px}#verdict{right:4%;top:570px}
+/* inspector */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.56);opacity:0;pointer-events:none;z-index:60;transition:.15s}.backdrop.on{opacity:1;pointer-events:auto}.drawer{position:fixed;top:0;right:0;height:100%;width:min(470px,96vw);background:var(--panel);border-left:1px solid var(--line);z-index:70;transform:translateX(103%);transition:.2s ease;overflow:auto;box-shadow:-20px 0 50px rgba(0,0,0,.45)}.drawer.on{transform:none}.dh{padding:18px 18px 14px;border-bottom:1px solid var(--line);border-top:4px solid var(--cyan);position:sticky;top:0;background:var(--panel);z-index:2}.dh h2{margin:6px 0;font-size:20px}.close{position:absolute;right:12px;top:12px;border:1px solid var(--line);background:var(--panel2);color:var(--mut);border-radius:7px;width:30px;height:30px;cursor:pointer}.db{padding:15px 18px 45px}.sec{margin-bottom:18px}.sec h3{font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 8px}.box{border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:13px;line-height:1.55;color:#d5ddea;background:var(--panel2)}
+.schema{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}.schema summary{cursor:pointer;padding:12px 15px;font:700 11px var(--mono);color:var(--gold)}pre{margin:0;padding:15px;overflow:auto;background:#0d1118;color:#afbed2;font:11px/1.55 var(--mono)}
+@media(max-width:900px){.markers{grid-template-columns:repeat(2,1fr)}.stage{height:auto;min-height:0;padding:52px 14px 25px;display:grid;grid-template-columns:1fr;gap:10px}.node{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%!important}.zlabel,svg.edges{display:none}.centerClaim{order:3}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="brand">Consilience Atlas <small>Paper Resolution · Local Atom Prototype</small></div><div class="controls"><button class="btn on" data-filter="all">ALL</button><button class="btn" data-filter="support">SUPPORT PATH</button><button class="btn" data-filter="audit">AUDIT PATH</button><button class="btn" id="reset">RESET</button></div></div>
+<main class="shell">
+<div class="note"><b>Illustrative filled atom.</b> The content below uses a simple “Distinction” claim to demonstrate the architecture. This is a UI/data-contract prototype, not a new ruling on the claim’s epistemic standing.</div>
+<section class="face">
+  <div class="face-head"><div><div class="eyebrow">Local Paper Atom · A1.2</div><h1>Distinction</h1><div class="claimline">For anything to be describable or knowable, it must be distinguishable from something else.</div></div><div class="status">STANDING · PROVISIONAL</div></div>
+  <div class="markers" id="markers"></div>
+  <button class="turn" id="turn">Turn the atom over → open claim · evidence · proof map</button>
+</section>
+
+<section class="evidence-wrap" id="evidenceWrap">
+  <div class="evidence-head"><div><div class="evidence-title">Evidence / Proof Layer</div><div class="evidence-sub">The atom is the container. The graph below shows <b>why it currently has its standing</b>: prerequisites enter from the left, independent reference checks from above, evidence receipts from below, derivation/proof moves to the right, and failure/audit pressure from below. The final verdict is computed from the whole path—not from any one receipt.</div></div><div class="legend"><span class="lg"><i class="dot" style="background:var(--gold)"></i>premise</span><span class="lg"><i class="dot" style="background:var(--blue)"></i>evidence</span><span class="lg"><i class="dot" style="background:var(--green)"></i>proof</span><span class="lg"><i class="dot" style="background:var(--purple)"></i>external</span><span class="lg"><i class="dot" style="background:var(--red)"></i>audit</span></div></div>
+  <div class="stage" id="stage">
+    <div class="zlabel z-ground">Ground / prerequisites</div><div class="zlabel z-anchor">External reference</div><div class="zlabel z-proof">Derivation / proof</div><div class="zlabel z-evidence">Evidence / provenance</div><div class="zlabel z-audit">Failure surface</div><div class="zlabel z-out">Standing / downstream</div>
+    <svg class="edges" id="edges"></svg>
+    <div class="node k-premise" id="p1" data-id="P1"><div class="nid">P1 · PREMISE</div><div class="nt">Assertion requires contrast</div><div class="nb">A proposition must be distinguishable from its negation to function as an assertion.</div><div class="nmeta">origin: derivation · confidence .94</div></div>
+    <div class="node k-premise" id="p2" data-id="P2"><div class="nid">P2 · DEFINITION</div><div class="nt">Knowability requires identification</div><div class="nb">To identify X is to discriminate X from not-X or from alternatives.</div><div class="nmeta">origin: analytic · confidence .90</div></div>
+    <div class="node k-evidence" id="src" data-id="E1"><div class="nid">E1 · SOURCE RECEIPT</div><div class="nt">Paper source span</div><div class="nb">Exact sentence/span from the paper that generated this atom, with document ID and offsets.</div><div class="nmeta">receipt: source_span · immutable</div></div>
+    <div class="node k-anchor" id="anchor" data-id="R1"><div class="nid">R1 · REFERENCE CHECK</div><div class="nt">Logical non-sovereignty</div><div class="nb">The evaluator cannot make a contradiction valid by preference; the constraint is outside the paper’s control.</div><div class="nmeta">ΓD: formal/logical reference</div></div>
+    <div class="node k-claim centerClaim" id="claim" data-id="C0"><div class="nid">C0 · CANONICAL CLAIM</div><div class="nt">Distinction is required for describability / knowability</div><div class="nb">This is the atom’s central assertion. Everything else in this view either grounds it, supports it, derives it, challenges it, or records what depends on it.</div><div class="nmeta">atom: A1.2 · role: claim</div></div>
+    <div class="node k-audit" id="audit" data-id="K1"><div class="nid">K1 · KILL / OBJECTION</div><div class="nt">Can knowability exist without discrimination?</div><div class="nb">Produce a coherent countermodel in which an item is known while no distinction relation is available.</div><div class="nmeta">status: open challenge</div></div>
+    <div class="node k-proof" id="d1" data-id="D1"><div class="nid">D1 · PROOF STEP</div><div class="nt">Negation test</div><div class="nb">“No distinctions exist” itself distinguishes that proposition from its denial.</div><div class="nmeta">method: self-defeat test</div></div>
+    <div class="node k-proof" id="d2" data-id="D2"><div class="nid">D2 · DERIVATION</div><div class="nt">P1 + P2 ⇒ C0</div><div class="nb">If assertion and identification both require discrimination, describable/knowable objects require distinction.</div><div class="nmeta">proof object: natural deduction</div></div>
+    <div class="node k-evidence" id="receipt" data-id="PR1"><div class="nid">PR1 · VERIFICATION RECEIPT</div><div class="nt">Formal / adversarial receipt slot</div><div class="nb">Lean, test harness, reviewer ruling, or external source can attach here without changing the atom schema.</div><div class="nmeta">receipt array: 0..n</div></div>
+    <div class="node k-verdict" id="verdict" data-id="V1"><div class="nid">V1 · CURRENT VERDICT</div><div class="nt">Standing: Provisional</div><div class="nb">Support survives current audit, but external/formal receipts remain incomplete. Downstream blast radius is tracked separately.</div><div class="nmeta">Cᵢ + Cₑ + audit → standing</div></div>
+  </div>
+  <details class="schema"><summary>JSON contract that one API call can fill</summary><pre id="schemaText"></pre></details>
+</section>
+</main>
+<div class="backdrop" id="backdrop"></div><aside class="drawer" id="drawer"></aside>
+<script>
+const ATOM={
+ markers:[
+ ['01','Atom ID','A1.2'],['02','Home Domain','Ontology'],['03','Native Domains','Ontology · Epistemology'],['04','Bridged Domains','— none admitted'],['05','Object Type','Primitive / Claim'],
+ ['06','Claim Family','Epistemic necessity'],['07','Function Kind','Claim'],['08','Source','Internal paper'],['09','Commitment','Working'],['10','Standing','Provisional'],
+ ['11','Dispute','Active'],['12','Evidence Grade','B'],['13','Usage / Runs','computed'],['14','Graph Degree','computed'],['15','Alert State','Open receipt']
+ ],
+ nodes:{
+  P1:{role:'Premise',title:'Assertion requires contrast',body:'A proposition must be distinguishable from its negation to function as an assertion.',origin:'ai_inference',confidence:.94},
+  P2:{role:'Definition',title:'Knowability requires identification',body:'To identify X is to discriminate X from not-X or from alternatives.',origin:'ai_inference',confidence:.90},
+  E1:{role:'Evidence',title:'Paper source span',body:'Immutable provenance back to the exact source span that generated the atom.',origin:'source',confidence:1},
+  R1:{role:'External anchor',title:'Logical non-sovereignty',body:'A contradiction cannot be made valid merely because this framework prefers it.',origin:'external_receipt',confidence:null},
+  C0:{role:'Claim',title:'Distinction is required for describability / knowability',body:'The central assertion of this atom.',origin:'source',confidence:1},
+  K1:{role:'Audit',title:'Countermodel challenge',body:'Produce coherent knowledge without any available distinction relation.',origin:'human',confidence:null},
+  D1:{role:'Proof step',title:'Negation test',body:'Denial of all distinction performs at least one distinction.',origin:'computed',confidence:null},
+  D2:{role:'Derivation',title:'P1 + P2 ⇒ C0',body:'The proof path connects prerequisites to the central claim.',origin:'computed',confidence:null},
+  PR1:{role:'Receipt slot',title:'Formal / adversarial receipt',body:'Attach Lean, Python, source, reviewer, empirical, or literature receipts.',origin:'external_receipt',confidence:null},
+  V1:{role:'Verdict',title:'Standing: Provisional',body:'Standing is computed from support, external correspondence, dispute and unresolved audit items.',origin:'computed',confidence:null}
+ },
+ edges:[
+  ['P1','D1','supports'],['P2','D2','supports'],['D1','D2','derives'],['D2','C0','warrants'],['E1','C0','sources'],['R1','C0','constrains'],['K1','C0','challenges'],['C0','V1','evaluated_as'],['PR1','V1','verifies'],['K1','V1','qualifies']
+ ],
+ audit:{kill_conditions:['Coherent knowability without distinction'],open:['Formal receipt not attached'],overstated:[],wrong:[],right:[]}
+};
+const m=document.getElementById('markers');ATOM.markers.forEach(x=>m.insertAdjacentHTML('beforeend',`<div class="marker"><div class="mk">${x[0]} · ${x[1]}</div><div class="mv"><strong>${x[2]}</strong></div></div>`));
+const wrap=document.getElementById('evidenceWrap');document.getElementById('turn').onclick=()=>{wrap.classList.toggle('open');document.getElementById('turn').textContent=wrap.classList.contains('open')?'Close evidence layer ↑':'Turn the atom over → open claim · evidence · proof map';if(wrap.classList.contains('open'))setTimeout(draw,30)};
+const svg=document.getElementById('edges'),stage=document.getElementById('stage');
+const idToEl=id=>document.querySelector(`[data-id="${id}"]`);
+function draw(){if(innerWidth<900)return;const sr=stage.getBoundingClientRect();let out='';ATOM.edges.forEach(([a,b,t])=>{const A=idToEl(a),B=idToEl(b);if(!A||!B)return;const ar=A.getBoundingClientRect(),br=B.getBoundingClientRect();let x1=ar.left+ar.width/2-sr.left,y1=ar.top+ar.height/2-sr.top,x2=br.left+br.width/2-sr.left,y2=br.top+br.height/2-sr.top;const mx=(x1+x2)/2;let cl='edge';if(t==='challenges'||t==='qualifies')cl+=' bad';if(t==='constrains')cl+=' external';if(t==='bridges')cl+=' bridge';out+=`<path data-a="${a}" data-b="${b}" class="${cl}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`;});svg.innerHTML=out;}
+function focus(id){document.querySelectorAll('.node').forEach(n=>n.classList.toggle('dim',n.dataset.id!==id&&!ATOM.edges.some(e=>(e[0]===id&&e[1]===n.dataset.id)||(e[1]===id&&e[0]===n.dataset.id))));document.querySelectorAll('path.edge').forEach(p=>p.classList.toggle('hot',p.dataset.a===id||p.dataset.b===id));}
+function reset(){document.querySelectorAll('.node').forEach(n=>n.classList.remove('dim','sel'));document.querySelectorAll('path.edge').forEach(p=>p.classList.remove('hot'));}
+document.querySelectorAll('.node').forEach(n=>n.addEventListener('click',()=>{reset();n.classList.add('sel');focus(n.dataset.id);openDrawer(n.dataset.id)}));
+document.getElementById('reset').onclick=reset;
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('on'));b.classList.add('on');reset();const f=b.dataset.filter;if(f==='support'){['P1','P2','E1','R1','D1','D2','C0','PR1','V1'].forEach(id=>idToEl(id)?.classList.remove('dim'));document.querySelectorAll('.node').forEach(n=>{if(!['P1','P2','E1','R1','D1','D2','C0','PR1','V1'].includes(n.dataset.id))n.classList.add('dim')})}if(f==='audit'){['K1','C0','V1'].forEach(id=>idToEl(id)?.classList.remove('dim'));document.querySelectorAll('.node').forEach(n=>{if(!['K1','C0','V1'].includes(n.dataset.id))n.classList.add('dim')})}});
+const drawer=document.getElementById('drawer'),back=document.getElementById('backdrop');function openDrawer(id){const n=ATOM.nodes[id];drawer.innerHTML=`<div class="dh"><button class="close" id="x">×</button><div class="eyebrow">${id} · ${n.role}</div><h2>${n.title}</h2></div><div class="db"><div class="sec"><h3>Content</h3><div class="box">${n.body}</div></div><div class="sec"><h3>Provenance</h3><div class="box mono">origin: ${n.origin}<br>confidence: ${n.confidence===null?'n/a':n.confidence}</div></div><div class="sec"><h3>Connections</h3><div class="box mono">${ATOM.edges.filter(e=>e[0]===id||e[1]===id).map(e=>`${e[0]} —[${e[2]}]→ ${e[1]}`).join('<br>')||'none'}</div></div></div>`;drawer.classList.add('on');back.classList.add('on');document.getElementById('x').onclick=closeDrawer}function closeDrawer(){drawer.classList.remove('on');back.classList.remove('on');reset()}back.onclick=closeDrawer;
+document.getElementById('schemaText').textContent=JSON.stringify({atom:{id:'...',markers:{'01':'...','02':'...','15':'...'},claim:{id:'C0',text:'...',source_span:{document_id:'...',start:0,end:0}}},premises:[],evidence:[],proof_steps:[],external_anchors:[],objections:[],kill_conditions:[],known_unknowns:[],bridges:[],receipts:[],verdict:{internal_coherence:null,external_correspondence:null,standing:'...'},edges:[],audit:{right:[],wrong:[],overstated:[],open:[]}},null,2);
+addEventListener('resize',draw);setTimeout(draw,100);
+</script>
+</body>
+</html>

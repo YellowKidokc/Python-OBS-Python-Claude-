@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07 · Questions — Click-Down Atlas</title>
+<link rel="stylesheet" href="atlas-shell.css">
+<style>
+  .shell{max-width:960px;margin:0 auto;padding:40px 26px 90px}
+  .head{margin-bottom:8px}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 22px}
+  .qchain{position:relative;margin-top:10px}
+  .q{position:relative;border:1px solid var(--line);border-left:3px solid var(--dim);border-radius:10px;
+    background:linear-gradient(160deg,var(--p2),var(--p));padding:12px 16px;margin:0 0 26px 18px;cursor:pointer;transition:.14s}
+  .q:hover{border-color:rgba(212,168,83,.5)}
+  .q.done{border-left-color:var(--green)}
+  .q.open{border-left-color:var(--gold)}
+  .q.openq{border-left-color:var(--red)}
+  .q::before{content:"";position:absolute;left:-18px;top:-26px;height:26px;width:14px;border-left:1.5px dashed rgba(212,168,83,.4);border-bottom:1.5px dashed rgba(212,168,83,.4)}
+  .q:first-child::before{display:none}
+  .q .qh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .q .qt{font:18px var(--serif);margin:4px 0 2px}
+  .q .qa{font-size:12.5px;color:#c9cdd4;line-height:1.5;margin-top:6px}
+  .q .qa b{color:var(--gold2)}
+  .st{font:700 8.5px var(--mono);letter-spacing:.1em;border-radius:5px;padding:3px 8px;border:1px solid;text-transform:uppercase;white-space:nowrap}
+  .st.done{color:var(--green);border-color:rgba(62,207,155,.5);background:rgba(62,207,155,.07)}
+  .st.open{color:var(--gold);border-color:rgba(212,168,83,.5);background:rgba(212,168,83,.07)}
+  .st.openq{color:var(--red);border-color:rgba(224,92,92,.55);background:rgba(224,92,92,.07)}
+  .q .src{font:600 9.5px var(--mono);letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+  .detail{display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--mut);line-height:1.55}
+  .q.exp .detail{display:block}
+  .detail .ledger{margin-top:8px;border:1px solid rgba(212,168,83,.25);border-radius:8px;padding:10px 12px;background:rgba(212,168,83,.03)}
+  .detail .ledger .lr{margin:5px 0}
+  .detail .ledger .lk{font:700 8.5px var(--mono);letter-spacing:.12em;color:var(--gold);text-transform:uppercase;display:block}
+  .detail .rc{color:var(--dim);font-family:var(--mono);font-size:10.5px;margin-top:8px}
+  .paperhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:26px 0 4px}
+  .paperhead h2{font:20px var(--serif);margin:0}
+  .paperhead .pid{font:600 10px var(--mono);color:var(--dim);letter-spacing:.1em}
+  .viewseg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+  .viewseg button{border:0;background:var(--p);color:var(--mut);padding:7px 13px;cursor:pointer;font:700 10px var(--mono);letter-spacing:.08em}
+  .viewseg button.on{background:rgba(212,168,83,.14);color:var(--gold)}
+  .contract{margin-top:34px}
+  .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+  .cpanel{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:linear-gradient(165deg,var(--p2),var(--p));font-size:12px;color:var(--mut);line-height:1.6}
+  .cpanel h3{font:16px var(--serif);color:var(--txt);margin:0 0 6px}
+  .cpanel .src2{font:600 8.5px var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase;display:block;margin-bottom:8px}
+  .cpanel ul{margin:6px 0 0 16px;padding:0}
+  .cpanel li{margin:3px 0}
+  .cpanel .rule{color:var(--gold2)}
+</style></head>
+<body>
+<div class="gframe"><i class="tl">?</i><i class="tr">?</i><i class="bl">?</i><i class="br">?</i></div>
+<main class="shell">
+  <div class="head">
+    <a class="k" style="text-decoration:none" href="index.html">← ATLAS</a>
+    <h1>07 · Questions</h1>
+    <p class="sub">The simple form. No axioms, no master equation — just what each paper asks, what it resolves, and what it leaves hanging. A hanging question either points to the paper that answers it, or stands open on the record. <b>Every question below carries the full asking contract</b> — how/why it matters, the proposed method, what would answer it, and what could challenge it — per the house templates in <code style="font-family:var(--mono)">.APICALLS</code>. Click any card to open its ledger.</p>
+  </div>
+
+  <div class="toolbar">
+    <div class="chips" id="seriesChips"><button class="chip on" data-v="">ALL SERIES</button></div>
+    <div class="viewseg"><button id="vChain" class="on">CHAIN · questions only</button><button id="vPaper">BY PAPER</button></div>
+    <div style="flex:1"></div>
+    <span id="qcount" style="font:600 10px var(--mono);color:var(--dim);letter-spacing:.08em"></span>
+  </div>
+
+  <section id="chainView"></section>
+  <section id="paperView" style="display:none"></section>
+
+  <section class="contract">
+    <div class="k">The asking contract · source: Obsidian\.APICALLS</div>
+    <h2 style="font:22px var(--serif);margin:4px 0 0">Three house templates every question answers to</h2>
+    <div class="cgrid">
+      <div class="cpanel">
+        <span class="src2">RESEARCH_QUESTION_LEDGER.md</span>
+        <h3>The question ledger</h3>
+        <ul><li>Question — with its <b>ID</b></li><li>How / why / both</li><li>Why it matters</li><li>Proposed method</li><li>Sources / passages</li><li>What would answer it</li><li>What could challenge it</li><li>Status / next action</li></ul>
+        <p class="rule">A question is not closed merely because an AI supplied a fluent answer. Link any closure to a source, test or review decision — and retain unresolved parts.</p>
+      </div>
+      <div class="cpanel">
+        <span class="src2">METHOD_AND_MODEL_CARD.md</span>
+        <h3>The method or model card</h3>
+        <ul><li>Question it can address</li><li>Inputs, assumptions, domain</li><li>Procedure or equation — symbols and units; exact relation vs correspondence distinguished</li><li>Outputs and interpretation</li><li>Known limits and failure conditions</li><li>Comparison baseline and test</li><li>Applicability: proposed / tested / independently checked</li></ul>
+        <p class="rule">A candidate method does not certify the claim it is applied to.</p>
+      </div>
+      <div class="cpanel">
+        <span class="src2">RESEARCH_REVIEW_RECORD.md</span>
+        <h3>The review record</h3>
+        <ul><li>Questions examined · findings with source passages</li><li>Objections and uncertainties</li><li>Decisions — proposals, reviewer recommendations, and actual David rulings, kept distinct</li><li>Follow-up actions with owners, artifacts, verification</li></ul>
+        <p class="rule">Do not infer acceptance from silence.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="note"><strong>Prototype records.</strong> Each record names its paper and receipt; nothing here is a ruling. OPEN questions are deliberately visible — an unanswered question is data, not an embarrassment. New papers extend the chain by declaring their <em>question_in</em> (what they answer) and <em>question_out</em> (what they leave hanging) — and every entry must survive the ledger's challenge column before it closes.</div>
+</main>
+
+<script>
+/* QUESTIONS v0.2 — the asking contract applied. Every question carries the
+   RESEARCH_QUESTION_LEDGER fields (how/why · why it matters · proposed method ·
+   what would answer it · what could challenge it · status/next action). */
+var QUESTIONS=[
+ {id:'Q1',series:'MDA',text:'Is American social coherence actually declining?',
+  asked_by:'Moral Coherence Project',status:'done',answered_by:'MDA-1',
+  answer:'Yes — a phase transition from high-constraint order to low-constraint entropy (1900–2025). UTDS 49.7/100; aggregate 70.8.',
+  receipt:'MDA Series Home · metric pages',where:'MDA-1',
+  how:'both',why:'If coherence is not actually declining, the whole MDA research line describes noise.',
+  method:'Multi-domain coherence scoring (UTDS + Fruits + Defense) across 1900–2025 records; phase-transition read.',
+  would:'A preregistered replication on held-out decades with the same instrument, or a stronger instrument (see the Fruits diagnostic).',
+  challenge:'Instrument non-discrimination (the fruits scorer is quarantined); confounds the scorer cannot see.',
+  next:'Re-score with a vetted instrument; keep the phase-transition claim as C4 until then.'},
+ {id:'Q2',series:'MDA',text:'What mechanism reverses a low-constraint phase?',
+  asked_by:'MDA-1',status:'open',answered_by:'LAWS',
+  answer:'Partially — Laws 1–9 formalized (TenLawIsomorphism, 9/10 gates green). The reversal family exists; its capstone is still prose.',
+  receipt:'TenLawIsomorphism · lake build CI',where:'LAWS',
+  how:'how',why:'A decline without a reversal mechanism is a sentence with no parole — the framework needs the exit to be real.',
+  method:'Ten-law isomorphism gates against the formal law record.',
+  would:'Law 10 (the Kingdom/Shalom chain) closed formally — the tenth gate.',
+  challenge:'F-002: “everything from one axiom” failed at unit 2; Law 10 may need premises the spine cannot supply.',
+  next:'File Law 10 as a spine unit with the ten-field form; record which premises are inherited vs new.'},
+ {id:'Q3',series:'Ten Laws',text:'Law 10 — the Kingdom / Shalom family chain: what is it, formally?',
+  asked_by:'LAWS',status:'openq',answered_by:null,
+  answer:'Never formalized. The single highest-priority gap in the corpus; its demo kill test is filed at the wrong layer on purpose — the detector catches it.',
+  receipt:'AX-LAW-10 · PROSE',where:null,
+  how:'both',why:'It is the capstone of the reversal mechanism — the exit from decline that the whole MDA arc implies.',
+  method:'Ten-field spine unit form: preconditions, definition, postconditions, exclusion — then the isomorphism gate.',
+  would:'A unit whose postconditions the circle’s restoration arc can cite as preconditions.',
+  challenge:'F-002’s open question: can its premises be derived from P0.3 Truth alone, or does the spine stop being enough?',
+  next:'Build the unit; the failure log records what God IS cannot supply.'},
+ {id:'Q4',series:'ISO',text:'Do physics and theology share structure — or only resemblance?',
+  asked_by:'Theophysics program',status:'done',answered_by:'ISO-R',
+  answer:'Structure, where graded: 61 pages on file; five graded — ISO-038 C7 (reproduced 2026-12-16), ISO-043/044/045 first-pass C7, ISO-046 honest C4.',
+  receipt:'CONSILIENCE_LADDER.md · first grading pass',where:'ISO-R',
+  how:'both',why:'This is the program’s central claim. If the answer were “resemblance only,” the bridge register would be a museum of metaphors.',
+  method:'Sharpshooter-graded isomorphism protocol: mapping fixed before fit is checked; negatives pre-compiled; independent review.',
+  would:'More pages passing the same protocol — each older registry page run through the audit is a fresh witness.',
+  challenge:'Q5 is exactly this challenge; the standing risk is target-drawn-after-shooting for every post-hoc fit.',
+  next:'Run the remainder of the registry through the sharpshooter audit (division 10’s standing task).'},
+ {id:'Q5',series:'ISO',text:'Are the older registry pages isomorphisms or analogies?',
+  asked_by:'ISO-R',status:'openq',answered_by:null,
+  answer:'Ungraded. Sharpshooter check owed on every page: was the mapping fixed before the fit was checked? Division 10’s standing next task.',
+  receipt:'AUDIT-REGISTRY · iso-series/',where:null,
+  how:'how',why:'A register that cannot tell its isomorphisms from its analogies would overclaim the moment anyone cites it.',
+  method:'The five-graded-pages protocol applied retroactively: fixed mapping declaration, misfit register, negative compilation.',
+  would:'Each page leaving the audit with a class label and a receipt — C7 earned, or demoted to analogy honestly.',
+  challenge:'Retrofits: mappings reconstructed after the fact are themselves sharpshooter risks — the audit must flag its own reconstruction.',
+  next:'Audit queue in ledger order; receipt per page, filed in the atlas.'},
+ {id:'Q6',series:'Grace',text:'Is restoring grace the mirror of corruption?',
+  asked_by:'Grace packet',status:'done',answered_by:'ISO-038',
+  answer:'Yes — iso01 machine-checked (Lean 4.33.0, T0 axioms): the conjugacy holds, and grace is a reset, not an undo (G∘D ≠ id). Six fresh negatives refuted.',
+  receipt:'Lean 4.33.0 · iso01 · reproduced 2026-12-16',where:'ISO-038',
+  how:'how',why:'If grace were an undo, collapse would be reversible from inside — and the framework’s whole account of repair would invert.',
+  method:'Dynamical conjugacy proof in Orbits.lean, T0 axioms, adversarial review 5/5, six constructed negatives.',
+  would:'Nothing short of a kernel-verified countermodel; the map was fixed before the fit was checked (C7 earned at the formal level).',
+  challenge:'The belt reading is weaker (Q7); and a formal conjugacy does not by itself certify the spiritual reading.',
+  next:'Keep the formal/belt distinction on the record wherever iso01 is cited.'},
+ {id:'Q7',series:'Grace',text:'Is the belt (spiritual) reading as fixed as the formal map?',
+  asked_by:'ISO-038',status:'openq',answered_by:null,
+  answer:'No — the belt reading was partly sought after the fit (C5 vs C7). Filed honestly as the standing caution on every bridge.',
+  receipt:'CONSILIENCE_LADDER.md · ISO-038 row',where:null,
+  how:'both',why:'The spiritual reading is the one the work exists for; if only the formal map is fixed, the theology rides unbolted.',
+  method:'The same sharpshooter protocol run on the interpretation layer: was the reading fixed before the formal fit existed?',
+  would:'A reading whose predictions were registered before any isomorphism was built — pre-registered theological predictions.',
+  challenge:'Interpretations resist the mapping discipline; the “fit” here may be inherently post-hoc.',
+  next:'Hold belt readings at C5 program-wide until a pre-registration path exists.'},
+ {id:'Q8',series:'WVW',text:'Does fine-tuning prove God?',
+  asked_by:'WVW · consilience lines',status:'done',answered_by:'WVW-FT',
+  answer:'Not alone — but it converges: intelligibility of the universe to mathematics, consciousness, the moral argument, the historical resurrection case. Guardrail applied: the framework’s own outputs count as one line.',
+  receipt:'00_CONSILIENCE_SIMPLE.md · two-line format',where:'WVW-FT',
+  how:'why',why:'Because “it doesn’t prove” is only half the truth — the honest hedge must also name what the line converges with.',
+  method:'Two-line discipline: doesn’t-prove-alone stated beside converges-with; four-question independence test per line.',
+  would:'A fair opponent admitting each line exists (they need not accept where it points).',
+  challenge:'The points-away list (Q9): hiddenness and evil are data against, filed in the same place.',
+  next:'Keep every paper’s hedge two-lined; never let a convergence stand without its points-away partner.'},
+ {id:'Q9',series:'WVW',text:'Answer the points-away list: divine hiddenness, the problem of evil.',
+  asked_by:'WVW-FT',status:'openq',answered_by:null,
+  answer:'Filed beside the line, not hidden. Unanswered on the record.',
+  receipt:'WVW-FT-BUNDLE · filed_with: points-away',where:null,
+  how:'both',why:'A consilience case that hides its counter-evidence is cherry-picking by construction; the house guardrail forbids it.',
+  method:'The two-line format’s third line, points-away, answered line by line — not averaged away.',
+  would:'Responses a fair opponent concedes address the data — not explain why the data doesn’t count.',
+  challenge:'The strongest formulations (Rowe, Draper) are the ones that must be answered, not the weakest.',
+  next:'One response per point-away line, each with its own receipt.'},
+ {id:'Q10',series:'WVW',text:'One God — or many, or none?',
+  asked_by:'WVW · consilience lines',status:'done',answered_by:'WVW-SHEMA',
+  answer:'One confessed across independent lines: Deut 6:4 × Maimonides’ Principles × Qur’an 112 × the Nicene Creed — three traditions, three scriptures, different centuries.',
+  receipt:'00_CONSILIENCE_SIMPLE.md · Shema example',where:'WVW-SHEMA',
+  how:'why',why:'Monotheism is load-bearing for every downstream theological claim; if the convergence breaks, the bridge register loses its oldest witness.',
+  method:'Four-question independence test applied to four traditions; C3 filed at L4 pending the audit.',
+  would:'The independence trace (Q11) surviving — each tradition’s confession surviving removal of the others.',
+  challenge:'Shared-source dependence would demote the whole line from C3 to C2 in one stroke.',
+  next:'Run Q11 before citing this line above C3.'},
+ {id:'Q11',series:'WVW',text:'Trace the independence: do the four traditions share a hidden source?',
+  asked_by:'WVW-SHEMA',status:'openq',answered_by:null,
+  answer:'Unaudited. Shared source-dependence would demote C3 → C2. The kill test is written; the pass is owed.',
+  receipt:'WVW-SHEMA-LINE · killtest',where:null,
+  how:'how',why:'C3 is “sources that couldn’t have coordinated.” If they could have, the Shema line is one voice echoed, not four witnesses.',
+  method:'Source-criticism trace per tradition: textual dependencies, common wells, translation chains.',
+  would:'A dependence map showing the confessions stand when any single source is removed.',
+  challenge:'The traditions DID share worlds — total independence may be unachievable; partial dependence may be the honest grade.',
+  next:'File the dependence map; grade what survives it.'},
+ {id:'Q12',series:'Agency',text:'Is a hardened heart detectable — from the record?',
+  asked_by:'Working Architecture',status:'openq',answered_by:null,
+  answer:'Pre-registered 2026-12-16, deliberately unresolved: build the drift audit, then blind-test it. A failure kills the prediction on the record; a success is the framework’s first C10. C9/C10 count stays zero until then.',
+  receipt:'PRED-DRIFT-001 · registered 2026-12-16',where:null,
+  how:'both',why:'Agency is the framework’s least-instrumented claim; without a detector, hardened/drifting/within stay words, not statuses.',
+  method:'Pre-registered instrument: declared standard + reading + response history → three-value status; blinded cases, strict judges (the blind-keystone protocol from F-004→F-006).',
+  would:'A blind run distinguishing hardened from drifting above chance — or a clean, on-the-record kill.',
+  challenge:'F-006’s lesson: the instrument’s own wording can sink a run; and the fruits scorer’s quarantine shows how easily “detectors” counterfeit.',
+  next:'Build the instrument; run the blind test; file either the C10 or the funeral.'},
+ {id:'Q13',series:'Ring 0',text:'Does the frame explain facts it was not built to explain?',
+  asked_by:'Theophysics program',status:'open',answered_by:'RING0',
+  answer:'Claimed — C8 candidate (Whewell’s unintended fit). Contested: partially retrofitted. The ledger pass decides whether the claim stands.',
+  receipt:'RING0-C8 · contested',where:'RING0',
+  how:'how',why:'Unintended fit is the difference between a curve fitted to its data and a structure that predicts — the frame’s strongest possible evidence class.',
+  method:'Retrofit audit: for each claimed fit, establish whether the frame fixed the mapping before the fact was known.',
+  would:'A fit whose target predated the frame — timestamped, from outside the program.',
+  challenge:'Partial retrofit (already conceded) demotes the claim cell by cell; the audit is owed per fit, not per frame.',
+  next:'The ledger pass, fit by fit, receipt by receipt.'}];
+var PAPERS={
+ 'MDA-1':{series:'MDA',title:'Is America in Moral Decline? — series home'},
+ 'LAWS':{series:'Ten Laws',title:'Ten-Law Isomorphism · Laws 1–9'},
+ 'ISO-R':{series:'ISO',title:'The Isomorphism Registry'},
+ 'ISO-038':{series:'Grace',title:'Decay ↔ Restoring Grace (Grace packet)'},
+ 'WVW-FT':{series:'WVW',title:'The fine-tuning convergence bundle'},
+ 'WVW-SHEMA':{series:'WVW',title:'The Shema convergence line'},
+ 'RING0':{series:'Ring 0',title:'Ring 0 frame claim'}};
+
+var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
+var state={series:'',view:'chain'};
+var chain=document.getElementById('chainView'),paperView=document.getElementById('paperView');
+
+var series={};QUESTIONS.forEach(function(q){series[q.series]=1});
+var sc=document.getElementById('seriesChips');
+Object.keys(series).forEach(function(s){
+  var b=document.createElement('button');b.className='chip';b.textContent=s.toUpperCase();b.dataset.v=s;
+  b.addEventListener('click',function(){state.series=s;
+    sc.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});b.classList.add('on');render()});
+  sc.appendChild(b)});
+
+function filt(){return QUESTIONS.filter(function(q){return !state.series||q.series===state.series})}
+function stChip(q){
+  if(q.status==='done')return '<span class="st done">RESOLVED · '+esc(q.where)+'</span>';
+  if(q.status==='open')return '<span class="st open">HANGING → '+esc(q.answered_by)+'</span>';
+  return '<span class="st openq">OPEN · NO PAPER YET</span>'}
+function ledger(q){
+  return '<div class="ledger">'
+   +'<div class="lr"><span class="lk">how / why</span>'+esc(q.how)+'</div>'
+   +'<div class="lr"><span class="lk">why it matters</span>'+esc(q.why)+'</div>'
+   +'<div class="lr"><span class="lk">proposed method</span>'+esc(q.method)+'</div>'
+   +'<div class="lr"><span class="lk">what would answer it</span>'+esc(q.would)+'</div>'
+   +'<div class="lr"><span class="lk">what could challenge it</span>'+esc(q.challenge)+'</div>'
+   +'<div class="lr"><span class="lk">status / next action</span>'+esc(q.next)+'</div>'
+   +'</div>'}
+function detail(q){
+  return 'asked by '+esc(q.asked_by)
+   +(q.answered_by&&PAPERS[q.answered_by]?'<br>resolved in: '+esc(PAPERS[q.answered_by].title)+' ('+esc(q.answered_by)+')':'')
+   +ledger(q)
+   +'<div class="rc">receipt · '+esc(q.receipt)+'<br>contract · RESEARCH_QUESTION_LEDGER.md (.APICALLS)</div>'}
+
+function render(){
+  var rows=filt();
+  document.getElementById('qcount').textContent=rows.length+' questions · '+rows.filter(function(q){return q.status!=='done'}).length+' hanging · full ledger per card';
+  chain.innerHTML=rows.map(function(q){
+    var p=q.answered_by?PAPERS[q.answered_by]:null;
+    return '<div class="q '+q.status+'" data-id="'+q.id+'">'
+      +'<div class="qh"><span class="src">'+esc(q.id)+' · '+esc(q.series)+'</span>'+stChip(q)+'</div>'
+      +'<div class="qt">'+esc(q.text)+'</div>'
+      +'<div class="qa"><b>'+(q.status==='done'?'Answer':'Where it stands')+':</b> '+esc(q.answer)+'</div>'
+      +(q.status!=='done'&&p?'<div class="qa" style="color:var(--gold)">→ next: <b>'+esc(p.title)+'</b> ('+esc(q.answered_by)+')</div>':'')
+      +'<div class="detail">'+detail(q)+'</div>'
+      +'</div>'}).join('');
+  chain.querySelectorAll('.q').forEach(function(el){
+    el.addEventListener('click',function(){el.classList.toggle('exp')})});
+  var grouped={};
+  rows.forEach(function(q){var k=q.where||q.asked_by;(grouped[k]=grouped[k]||[]).push(q)});
+  paperView.innerHTML=Object.keys(grouped).map(function(k){
+    var p=PAPERS[k],qs=grouped[k];
+    return '<div class="paperhead"><span class="pid">'+esc(k)+'</span><h2>'+esc(p?p.title:k)+'</h2>'
+      +(p?'<span class="src" style="font:600 9.5px var(--mono);color:var(--dim);letter-spacing:.08em">'+esc(p.series).toUpperCase()+' SERIES</span>':'')
+      +'</div>'+qs.map(function(q){
+      return '<div class="q '+q.status+'" data-id="'+q.id+'"><div class="qh"><span class="src">'+esc(q.id)+'</span>'+stChip(q)+'</div>'
+        +'<div class="qt">'+esc(q.text)+'</div>'
+        +'<div class="qa">'+esc(q.answer)+'</div>'
+        +'<div class="detail">'+detail(q)+'</div></div>'}).join('')}).join('');
+  paperView.querySelectorAll('.q').forEach(function(el){
+    el.addEventListener('click',function(){el.classList.toggle('exp')})});
+}
+document.getElementById('vChain').addEventListener('click',function(){state.view='chain';
+  document.getElementById('vChain').classList.add('on');document.getElementById('vPaper').classList.remove('on');
+  chain.style.display='';paperView.style.display='none'});
+document.getElementById('vPaper').addEventListener('click',function(){state.view='paper';
+  document.getElementById('vPaper').classList.add('on');document.getElementById('vChain').classList.remove('on');
+  chain.style.display='none';paperView.style.display=''});
+render();
+</script>
+</body></html>

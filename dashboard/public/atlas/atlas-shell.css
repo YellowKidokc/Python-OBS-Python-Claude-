@@ -1,0 +1,54 @@
+/* Click-Down Atlas — shared shell (dark family, gold orientation, hieroglyph frame) */
+:root{
+  --bg:#07090b;--p:#0d1116;--p2:#131a21;--line:#232c36;--line2:#32414f;
+  --txt:#ece7dc;--mut:#97a0aa;--dim:#5f6b76;
+  --gold:#d4a853;--gold2:#e8cf8a;--blue:#6db3e8;--green:#3ecf9b;--red:#e05c5c;--violet:#b48df0;
+  --serif:Georgia,"Times New Roman",serif;--mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+a{color:var(--gold)}
+
+/* hieroglyph frame — sigil at each corner, hairline border */
+.gframe{position:fixed;inset:14px;border:1px solid rgba(212,168,83,.14);pointer-events:none;z-index:30}
+.gframe i{position:absolute;font:15px/1 var(--serif);font-style:normal;color:rgba(212,168,83,.6);background:var(--bg);padding:3px 7px;transform:translate(-50%,-50%)}
+.gframe i.tl{top:0;left:0}.gframe i.tr{top:0;left:100%}.gframe i.bl{top:100%;left:0}.gframe i.br{top:100%;left:100%}
+
+.k{font:600 10px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+h1{font:34px var(--serif);margin:6px 0 4px;letter-spacing:.01em}
+.sub{color:var(--mut);font-size:12.5px;max-width:720px}
+
+/* cards */
+.card{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;text-decoration:none;color:var(--txt);
+  background:linear-gradient(160deg,var(--p2),var(--p));border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:.16s}
+.card:hover{border-color:rgba(212,168,83,.55);transform:translateX(5px);box-shadow:0 8px 26px rgba(0,0,0,.35)}
+.sigil{width:44px;height:44px;border:1px solid rgba(212,168,83,.4);border-radius:10px;display:grid;place-items:center;
+  font:20px var(--serif);color:var(--gold);background:rgba(212,168,83,.06)}
+.card h2{font:19px var(--serif);margin:0 0 3px}
+.card p{margin:0;font-size:12px;color:var(--mut);line-height:1.45}
+.meta{font:600 9.5px var(--mono);letter-spacing:.08em;color:var(--dim);text-transform:uppercase;text-align:right;white-space:nowrap}
+.meta b{display:block;color:var(--gold);font-size:11px;margin-bottom:2px}
+
+/* chips */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);background:var(--p2);color:var(--mut);border-radius:999px;padding:5px 12px;
+  font:600 10px var(--mono);letter-spacing:.07em;cursor:pointer;transition:.13s;text-transform:uppercase}
+.chip:hover{border-color:var(--gold);color:var(--gold2)}
+.chip.on{border-color:var(--gold);color:var(--gold);background:rgba(212,168,83,.1)}
+.chip b{opacity:.6;font-weight:600}
+
+/* buttons + inputs */
+.btn{border:1px solid var(--line2);background:var(--p2);color:var(--txt);border-radius:8px;padding:8px 14px;
+  font:600 11px var(--mono);letter-spacing:.08em;cursor:pointer;text-transform:uppercase}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.gold{border-color:var(--gold);color:#0a0b0f;background:var(--gold)}
+.btn.gold:hover{background:var(--gold2)}
+select,input[type=text]{background:var(--p2);border:1px solid var(--line2);color:var(--txt);border-radius:8px;
+  padding:8px 10px;font:12px var(--mono);outline:none}
+select:focus,input[type=text]:focus{border-color:var(--gold)}
+
+.note{margin-top:22px;border:1px solid #5a4c26;background:#14110a;border-radius:10px;padding:12px 14px;
+  color:#c9bd8f;font-size:12px;line-height:1.55}
+.note strong{color:var(--gold2)}
+
+@media(max-width:640px){.card{grid-template-columns:44px 1fr}.meta{display:none}h1{font-size:26px}}

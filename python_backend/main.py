@@ -64,21 +64,7 @@ def api_classify_note():
     We return:
     - List of tag blocks to add to the note
     """
-    data = request.get_json()
-    note_path = data.get('note_path')
-    prompt_type = data.get('prompt_type', 'default')
-
-    try:
-        result = classify_note(note_path, prompt_type)
-        return jsonify({
-            "status": "success",
-            "tags": result
-        })
-    except Exception as e:
-        return jsonify({
-            "status": "error",
-            "message": str(e)
-        }), 500
+    return jsonify(status="unavailable", message="AI classification has no provider implementation."), 503
 
 
 @app.route('/classify/batch', methods=['POST'])
@@ -93,21 +79,7 @@ def api_batch_classify():
     We return:
     - Results for each note
     """
-    data = request.get_json()
-    folder_path = data.get('folder_path')
-    prompt_type = data.get('prompt_type', 'default')
-
-    try:
-        results = batch_classify(folder_path, prompt_type)
-        return jsonify({
-            "status": "success",
-            "results": results
-        })
-    except Exception as e:
-        return jsonify({
-            "status": "error",
-            "message": str(e)
-        }), 500
+    return jsonify(status="unavailable", message="AI classification has no provider implementation."), 503
 
 
 @app.route('/uuid/generate', methods=['POST'])
@@ -524,7 +496,7 @@ def api_unlinked_terms():
 
 
 @app.route('/terms/add', methods=['POST'])
-def api_add_manual_term():
+def api_register_manual_term():
     """
     Manually add a term that the system missed.
 
@@ -976,4 +948,4 @@ if __name__ == '__main__':
     ╚═══════════════════════════════════════════════════════╝
     """)
 
-    app.run(host='0.0.0.0', port=port, debug=True)
+    app.run(host='127.0.0.1', port=port, debug=False)

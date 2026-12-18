@@ -125,34 +125,7 @@ def call_ai(content: str, prompt: str) -> str:
         You'll need to sign up at https://platform.openai.com
         and get an API key.
     """
-    # TODO: Implement actual AI call
-    # For now, return a placeholder
-
-    # Here's what the real code would look like:
-    #
-    # client = OpenAI(api_key=os.environ.get('OPENAI_API_KEY'))
-    #
-    # response = client.chat.completions.create(
-    #     model="gpt-4",
-    #     messages=[
-    #         {"role": "system", "content": prompt},
-    #         {"role": "user", "content": content}
-    #     ]
-    # )
-    #
-    # return response.choices[0].message.content
-
-    # Placeholder for testing
-    return """
-    AXIOMS:
-    - "Space and time are interconnected"
-
-    CLAIMS:
-    - "Light bends near massive objects"
-
-    EVIDENCE:
-    - "The 1919 eclipse observation confirmed this"
-    """
+    raise NotImplementedError("No AI provider implementation is installed.")
 
 
 def parse_ai_response(response: str, prompt_type: str) -> List[Dict[str, Any]]:

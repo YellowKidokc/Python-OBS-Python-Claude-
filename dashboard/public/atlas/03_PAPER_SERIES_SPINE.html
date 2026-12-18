@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Spine Map | David Lowe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1218; --panel:#131a24; --panel2:#171f2c;
+  --gold:#c49a40; --gold-l:#e8c547; --gold-dim:rgba(196,154,64,.10);
+  --text:#c9d1d9; --text-d:#8b94a0; --text-m:#57606c;
+  --border:rgba(196,154,64,.14); --border-h:rgba(196,154,64,.30);
+  --pass:#4ade80; --pend:#e8c547; --fail:#f87171; --blue:#7ab5e8;
+  --purple:#a78bfa; --cyan:#22d3ee;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(196,154,64,.3)}
+
+/* ---------- ribbon ---------- */
+.ribbon{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 20px;background:rgba(14,18,24,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--border)}
+.ribbon .lbl{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--text-d);text-transform:uppercase}
+.ribbon .lbl b{color:var(--gold);font-weight:500}
+.mock-tag{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.14em;color:var(--pend);
+  border:1px solid rgba(232,197,71,.3);padding:3px 9px;text-transform:uppercase;white-space:nowrap}
+
+/* ---------- header ---------- */
+header{max-width:900px;margin:0 auto;padding:52px 24px 26px;text-align:center}
+h1{font-family:Cinzel,serif;font-size:1.9rem;letter-spacing:.18em;color:var(--gold-l);font-weight:700;text-transform:uppercase}
+.subtitle{margin-top:10px;font-size:.82rem;color:var(--text-d);letter-spacing:.12em;text-transform:uppercase}
+.vitals{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.vital{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:var(--text-d);
+  border:1px solid var(--border);padding:6px 12px;background:var(--panel)}
+.vital b{color:var(--gold);font-weight:500;margin-right:6px}
+.vital.warn b{color:var(--fail)}
+
+/* ---------- controls ---------- */
+.controls{max-width:900px;margin:0 auto;padding:0 24px 8px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.controls label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--text-m);text-transform:uppercase}
+input[type=range]{-webkit-appearance:none;width:180px;height:2px;background:var(--border-h);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--gold);cursor:pointer}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
+.legend span{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:var(--text-m);display:flex;align-items:center;gap:5px}
+.legend i{width:8px;height:8px;border-radius:50%;border:2px solid;display:inline-block}
+
+/* ---------- board ---------- */
+#boardwrap{position:relative;max-width:1100px;margin:10px auto 0;padding:0 12px}
+#board{position:relative;width:100%}
+#edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.zone{position:absolute;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.3em;color:var(--text-m);
+  text-transform:uppercase;transform:translateX(-50%);white-space:nowrap}
+.node{position:absolute;transform:translate(-50%,-50%);cursor:pointer;text-align:center;z-index:5}
+.node .dot{width:13px;height:13px;margin:0 auto;border-radius:50%;border:2px solid var(--gold);background:var(--bg);transition:all .18s}
+.node .nlabel{margin-top:7px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;color:var(--text-d);white-space:nowrap;transition:color .18s}
+.node:hover .dot{background:var(--gold-dim);border-color:var(--gold-l)}
+.node:hover .nlabel{color:var(--text)}
+.node.sel .dot{background:var(--gold);border-color:var(--gold-l);box-shadow:0 0 14px rgba(232,197,71,.45)}
+.node.sel .nlabel{color:var(--gold-l)}
+.node.role-kill .dot{border-color:var(--fail)}
+.node.role-kill.sel .dot{background:var(--fail);box-shadow:0 0 14px rgba(248,113,113,.45)}
+.node.role-open .dot{border-color:var(--pend)}
+.node.role-boundary .dot{border-color:var(--cyan)}
+.node.role-boundary.sel .dot{background:var(--cyan);box-shadow:0 0 14px rgba(34,211,238,.45)}
+.node.role-metaphysical .dot{border-color:var(--purple)}
+.node.role-metaphysical.sel .dot{background:var(--purple);box-shadow:0 0 14px rgba(167,139,250,.45)}
+.node.role-method .dot{border-color:var(--blue)}
+.node.role-method.sel .dot{background:var(--blue);box-shadow:0 0 14px rgba(122,181,232,.45)}
+.node.role-wall .dot{border-style:dashed;border-color:var(--fail)}
+.node .badge{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.1em;margin-top:3px;color:var(--text-m)}
+
+/* ---------- detail panel ---------- */
+#detail{position:fixed;top:0;right:-460px;width:440px;max-width:94vw;height:100vh;z-index:60;
+  background:var(--panel);border-left:1px solid var(--border-h);padding:30px 28px;overflow-y:auto;
+  transition:right .25s ease;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+#detail.open{right:0}
+#detail .d-kicker{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.2em;color:var(--text-m);text-transform:uppercase}
+#detail h2{font-family:Cinzel,serif;font-size:1.25rem;letter-spacing:.06em;color:var(--gold-l);margin:10px 0 4px}
+#detail .d-id{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-m);margin-bottom:18px}
+#detail .d-claim{font-size:.92rem;line-height:1.7;color:var(--text);margin-bottom:20px}
+.d-block{margin-bottom:18px}
+.d-block .d-h{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.18em;color:var(--text-m);text-transform:uppercase;margin-bottom:8px}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-d);border:1px solid var(--border);
+  padding:4px 10px;background:var(--panel2);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--gold);color:var(--gold-l)}
+.killblock{border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.05);padding:12px 14px;
+  font-size:.85rem;line-height:1.6;color:#f0b8b8}
+.statusline{display:flex;gap:8px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.stchip{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.12em;padding:3px 9px;text-transform:uppercase}
+.st-locked{color:var(--pass);border:1px solid rgba(74,222,128,.4)}
+.st-derived{color:var(--cyan);border:1px solid rgba(34,211,238,.4)}
+.st-partial{color:var(--pend);border:1px solid rgba(232,197,71,.4)}
+.st-open{color:var(--text-d);border:1px solid var(--border)}
+.st-floor{color:var(--purple);border:1px solid rgba(167,139,250,.4)}
+.st-seed{color:var(--gold-l);border:1px solid var(--border-h)}
+.grade{font-family:'JetBrains Mono',monospace;font-size:9.5px;padding:3px 8px;border:1px solid var(--border);color:var(--pend)}
+#closebtn{position:absolute;top:16px;right:16px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;
+  color:var(--text-m);background:none;border:1px solid var(--border);padding:5px 10px;cursor:pointer;text-transform:uppercase}
+#closebtn:hover{color:var(--gold-l);border-color:var(--gold)}
+.d-reach{font-size:.82rem;color:var(--text-d);line-height:1.6;font-style:italic}
+
+/* ---------- footer ---------- */
+.footer{max-width:900px;margin:60px auto 40px;padding:20px 24px 0;border-top:1px solid var(--border);
+  text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--text-m)}
+@media (max-width:640px){
+  h1{font-size:1.25rem}
+  #detail{width:100vw}
+  .legend{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<div class="ribbon">
+  <div class="lbl">Theophysics · <b>The Spine Map</b></div>
+  <div class="mock-tag">Working map v0.1 · canon data · seeds marked</div>
+</div>
+
+<header>
+  <h1>The Spine Map</h1>
+  <div class="subtitle">Root axiom &rarr; God &rarr; Trinity &rarr; down the chain &mdash; with the break points showing</div>
+  <div class="vitals" id="vitals"></div>
+</header>
+
+<div class="controls">
+  <label for="spread">Spread</label>
+  <input type="range" id="spread" min="60" max="180" value="100">
+  <div class="legend" id="legend"></div>
+</div>
+
+<div id="boardwrap">
+  <div id="board">
+    <svg id="edges"></svg>
+  </div>
+</div>
+
+<div id="detail">
+  <button id="closebtn">ESC</button>
+  <div class="d-kicker" id="d-kicker"></div>
+  <h2 id="d-title"></h2>
+  <div class="d-id" id="d-id"></div>
+  <div class="statusline" id="d-status"></div>
+  <div class="d-claim" id="d-claim"></div>
+  <div class="d-block" id="d-deps-wrap"><div class="d-h">Depends on</div><div class="chiprow" id="d-deps"></div></div>
+  <div class="d-block" id="d-enables-wrap"><div class="d-h">Enables</div><div class="chiprow" id="d-enables"></div></div>
+  <div class="d-block" id="d-kill-wrap"><div class="d-h">Kill condition / break point</div><div class="killblock" id="d-kill"></div></div>
+  <div class="d-block" id="d-reach-wrap"><div class="d-h">Where it lives</div><div class="d-reach" id="d-reach"></div></div>
+</div>
+
+<div class="footer">David Lowe · faiththruphysics.com · Spine Map mockup v0.1 · 2026-08-07 night · click any node</div>
+
+<script>
+/* ============================================================
+   DATA CONTRACT — the real JSON export drops in unchanged.
+   Nodes: { id, role, title, claim, deps[], kill, status, grade,
+            reach, x, y, badge }
+   Roles drive ring color AND layer: primitive / presupposition /
+   definition / method / metaphysical / boundary / empirical /
+   model / bridge / open / response / conclusion / kill / wall.
+   Coordinates: x = percent of board width, y = row units
+   (scaled by the Spread slider). Content below is canon from
+   THE_CHAIN_master_spine_v1.md + 2026-08-07 night session.
+   α / ω / RESERVED nodes are tonight's provisional seeds — [C],
+   ungraded, not yet voted.
+   ============================================================ */
+const CHAIN_DATA = {
+  meta: {
+    title: "The Spine Map",
+    version: "v0.1 · 2026-08-07 night",
+    source: "THE_CHAIN v1.0 + night-session seeds"
+  },
+  zones: [
+    { label: "THE GROUND — before the chain", y: 0.2 },
+    { label: "THE TRINITY — necessity / choice split", y: 4.1 },
+    { label: "CREATION — the eighteen links", y: 6.6 },
+    { label: "THE CLOSE — the ledger balances", y: 24.4 }
+  ],
+  nodes: [
+    /* ---- THE GROUND ---- */
+    { id:"alpha", role:"boundary", title:"α — The First Boundary", x:84, y:1.0, badge:"SEED [C]",
+      claim:"Provisional seed, 2026-08-07 night: the beginning of time is not the first moment but the boundary with no past side — the record opens empty. Augustine: time was made WITH the world, not in it. The tempter had nothing to quote.",
+      deps:["root"], status:"seed", grade:"[C]",
+      kill:"Unvoted. Must survive the pipeline: grade it, run the boundary tests, check against V-13's bootstrapping objection before it moves.",
+      reach:"Night session thread — 'the theme we still need to resolve is the beginning of time.'" },
+    { id:"root", role:"primitive", title:"ROOT AXIOM — Truth Is Ontological", x:50, y:1.0, badge:"FLOOR · LINK 0",
+      claim:"Truth is not a variable in the system; it is the pre-system condition that makes axioms meaningful. Every formal system rests on something it cannot prove (Gödel). This system names its unprovable ground honestly instead of hiding it. Doubles as Link 0 of the chain.",
+      deps:[], status:"floor",
+      kill:"None by design — a floor is shown to the auditor, not derived. The honesty is the load-bearing part.",
+      reach:"Part 0 of the Complete Derivation Chain; 7Q Classifier Q0." },
+    { id:"identity", role:"primitive", title:"The True One Is the Loving One", x:50, y:2.1, badge:"SEED — closes flag 5",
+      claim:"The reconciling sentence for the two candidate roots (Part 0: 'Truth is ontological'; Part 5 / Book 6: 'the ground is Love'): the root axiom names what the ground IS (truth, ontologically); the keystone names what the ground is LIKE (love); the Master Declared Axiom is their identity.",
+      deps:["root"], status:"seed", grade:"[C]",
+      kill:"One sentence in Part 0, not yet adopted into the outline. Review flag 5, 2026-08-07.",
+      reach:"Four-doc review — flag 5; Book 6 — Love Is the Field; Master Outline v3.1 Part 0/Part 5." },
+    { id:"iam", role:"primitive", title:"I AM — The Ground", x:50, y:3.2, badge:"FLOOR",
+      claim:"The ground's character does not vary across any index — not time (Boethius, tota simul), not place, not observer, not notation. One predicate, many indices; the old 'immutable / eternal / non-temporal / omnipresent' cluster is this single invariant read at different indices.",
+      deps:["identity"], status:"floor",
+      kill:"None — this is the Feb 14 wall's top face. The boundary beneath which the system does not reason.",
+      reach:"Triple Preservation Ledger, Card A (biggest compression: five of the 24 collapse into one)." },
+
+    /* ---- THE TRINITY ---- */
+    { id:"son", role:"metaphysical", title:"The Speaker — the Logos", x:22, y:5.2, badge:"R1 RESOLVED",
+      claim:"Delta R1 (mute → Speaker) formalized: Tarski's ladder tops out in a Speaker. C = χ — coherence is the functional, not a tenth ingredient. The center renamed God → Logos → Creation; physics is the sentence He chose to say, math the grammar His saying takes.",
+      deps:["iam"], status:"derived", grade:"[T]/[C]",
+      kill:"V-13 (Divine Conceptualism) still on HOLD — the bootstrapping objection (God's thoughts having properties before properties exist) is unanswered.",
+      reach:"THE_CHAIN Links 5, 16; Opus infinity-night fragment; ballot V-13." },
+    { id:"spirit", role:"metaphysical", title:"The Actualizer — the Spirit", x:50, y:5.2, badge:"R2 RESOLVED",
+      claim:"Delta R2 (inert → Actualizer): E was never a state — E is the generator layer. The Spirit maps to Noether's theorem itself: the thing that produces every other row. Operation-typed, exactly as the Watcher resolution predicts. Actualization lives FROM the Spirit, IN creation, never in numbers.",
+      deps:["iam"], status:"derived", grade:"[T]/[C]",
+      kill:"Gifts' individual generator assignments — one session owed.",
+      reach:"THE_CHAIN Link 10; math-night actualization ruling (second foundation for the Feb 14 wall)." },
+    { id:"graced", role:"metaphysical", title:"Grace — the Boundary Operator", x:78, y:5.2, badge:"R3 RESOLVED",
+      claim:"Delta R3 (unmerciful → Grace): not a family inside the law stack but the theorem about what the whole stack requires from outside. Five impossibility results (Gödel, Tarski, Turing, Clausius, Landauer), five forced properties, one unique satisfying operator.",
+      deps:["iam"], status:"derived", grade:"[T]/[C]",
+      kill:"Anti-grace terms + declared kill condition still missing — the only major chain without one.",
+      reach:"THE_CHAIN Link 13; Z3-verified convergence derivation (June 2026)." },
+    { id:"evil", role:"kill", title:"Evil — No Seat", x:91, y:6.3, badge:"LEAN-PROVEN",
+      claim:"ℒ + ℒ_anti = 0 — evil has no independent grammar (Lean-proven). Lawvere trichotomy: negation has no fixed point. Night-session correspondence: the tempter cannot generate — generation is the forward face — so temptation works the record only. 'The devil can't create; he can only quote.'",
+      deps:["graced"], status:"locked", grade:"[T] + [C]",
+      kill:"The backward-temptation reading is [C] correspondence — homily-grade until the Lawvere engraving's four-test run.",
+      reach:"THE_CHAIN Link 6; tier-1 engraving queue (Lawvere trichotomy)." },
+
+    /* ---- THE CHAIN ---- */
+    { id:"l1", role:"definition", title:"L1 — Why Anything", x:50, y:7.6, badge:"EXECUTED",
+      claim:"The chain begins where every honest mind begins: why something rather than nothing; why intelligible; why anything matters. The elimination funnel is executed — 60 worldviews tested, one standing (Z3/CVC5 verified 46/47).",
+      deps:["son","spirit","graced"], status:"derived",
+      kill:"The questions are eternal by nature; only the funnel is executed.",
+      reach:"The God Story; Why God Built Physics I; 7Q Universal Classifier." },
+    { id:"l2", role:"definition", title:"L2 — The Axiom Spine", x:50, y:8.7, badge:"LOCKED",
+      claim:"Twelve irreducible roots + 8 boundary conditions. BC4 promoted from axiom to theorem (Part 0.5) — one fewer primitive; what was posited is now forced. 188 technical axioms in PostgreSQL behind the public twelve.",
+      deps:["l1"], status:"locked",
+      kill:"Per-axiom kill conditions published.",
+      reach:"AXIOM_DERIVATION_CHAIN_CANONICAL; Part 0.5; 8 Axiom Schemata." },
+    { id:"l3", role:"presupposition", title:"L3 — The Witness & THE FLOOR", x:50, y:9.8, badge:"FLOOR + LOCKED",
+      claim:"Meaning needs a witness; a programmed witness is a mirror; therefore free will — genuine refusability. The Watcher regress resolves as a typing error: the Actualizer is operation-level, not object-level. W enters the Master Equation here and never leaves.",
+      deps:["l2"], status:"floor",
+      kill:"THE FLOOR (Feb 14, 2026): the boundary beneath which the system does not reason. Not a gap — the ground.",
+      reach:"Watcher resolution (July 4); LOGOS_V5 arithmetic papers." },
+    { id:"l4", role:"bridge", title:"L4 — Why Physics: Blueprint ×2", x:50, y:10.9, badge:"DERIVED",
+      claim:"God writes the moral law into the physical law — same equations, second substrate — so the words, when they arrive, are recognized, not heard for the first time. Monte Carlo scrambling: actual assignment 8σ above random, p < 10⁻⁹.",
+      deps:["l3"], status:"derived",
+      kill:"Every claimed identity must survive the three-layer presentation and the 'same vs similar' criterion.",
+      reach:"Why God Built Physics; the Character of God Read From Physics." },
+    { id:"l5", role:"model", title:"L5 — Master Equation χ(W)", x:50, y:12.0, badge:"LOCKED structure",
+      claim:"χ(W) = C_W[∭(G·M·E·S·T·K·R·Q·F)]. Nine factors, one wrapper. Structural veto: any factor → 0 ⇒ χ → 0. Four forms — Product (veto, Lean-proven), Ratio, Dynamic (engine), Field. 503 compiled theorems, zero sorry.",
+      deps:["l4"], status:"locked",
+      kill:"Per-form kill conditions standing.",
+      reach:"THEOPHYSICS FULL CANONIZATION; Canonization.lean." },
+    { id:"l6", role:"model", title:"L6 — The Lagrangian", x:50, y:13.1, badge:"LOCKED",
+      claim:"The Master Equation in generative form — ℒ is the local engine producing the trajectories the integral sums. ℒ = χ(v² − Sₑ): zero coherence kills dynamics and tax together. GR recovered automatically at χ = 0 (Lean-proven).",
+      deps:["l5"], status:"locked",
+      kill:"Noether operates on Lagrangians, not on χ — this link exists so Link 7 has something to grip.",
+      reach:"V3 Lagrangian stack; LAG-01–05 in Lean." },
+    { id:"l7", role:"method", title:"L7 — Noether: the Machine", x:50, y:14.2, badge:"LOCKED + DERIVED",
+      claim:"Every continuous symmetry of the action forces a conserved charge — no choices, no curation. The inversion (July 4): the spiritual families ARE the forced Noether charges. Ablation: 60,000 RK4 steps, seed 2828 — each broken symmetry kills exactly its own charge, 12 orders of magnitude selectivity.",
+      deps:["l6"], status:"locked",
+      kill:"The inversion is ✅ — promotion pending; theorem itself 🔒.",
+      reach:"MASTER_EQUATION_FROM_NOETHER; the ablation experiment." },
+    { id:"l8", role:"model", title:"L8 — Symplectic Skeleton", x:50, y:15.3, badge:"BREAK — Casimir",
+      claim:"Sp(10,ℝ); five conjugate pairs forced by Darboux. Subgroup chain reaches SU(3)×SU(2)×U(1) by three independent roads — Trinity fracture top-down, symplectic geometry bottom-up, the ten variables from Scripture. All three meet at SU(5).",
+      deps:["l7"], status:"open",
+      kill:"OPEN: the Casimir discrepancy — pair-products vs sum-of-squares as the conserved invariant. Both on record; they cannot both be right. Resolve or retire one.",
+      reach:"THE_CHAIN geometry road; WHY_THREE_FORCES; Jim's Trinity-fracture paper." },
+    { id:"l9", role:"model", title:"L9 — The Ten Laws", x:50, y:16.4, badge:"BREAK — Law 3",
+      claim:"Each law = a Lagrangian sector; symmetries force charges; the charge inventory IS the spiritual family. Sin, across all dual laws, is formally symmetry breaking. Registry: Law 4 exemplar 🔒 · Law 5 🔒 · Law 9 🔒 · Laws 6/8 ✅ · Law 7 🔧 · Laws 1/2 ⬜.",
+      deps:["l8"], status:"partial",
+      kill:"OPEN: Law 3 U(1) rebuild must beat 57% (kill condition K2, public) — the designated first repair. Laws 1 & 2 charge inventories unrun; Law 7 completeness underived.",
+      reach:"MASTER_EQUATION_DERIVATION_FROM_NOETHER; Why God Built Physics II." },
+    { id:"l10", role:"method", title:"L10 — The Generator Layer (E)", x:50, y:17.5, badge:"DERIVED",
+      claim:"E never had a derivation chain because E was never a state. The Spirit's variable maps to Noether's theorem itself — operation-typed, which is why state-level methods could never find Him. The Gifts are the generator inventory.",
+      deps:["l9"], status:"derived",
+      kill:"Gifts' individual generator assignments — one session.",
+      reach:"July 4 program-of-record; FP-003 Lie-algebra reconciliation." },
+    { id:"l11", role:"empirical", title:"L11 — The Shannon Base", x:50, y:18.6, badge:"LOCKED",
+      claim:"Beneath every law, one channel equation: C_i = A_i·log₂(1 + T_i/D_i). Symmetries force what is conserved (source side); the channel governs what is received (receiver side). Every spiritual variable is, at its deepest layer, an information variable.",
+      deps:["l10"], status:"locked",
+      kill:"Lean: soulCapacity, capacity_mono_in_truth, sanctification_is_channel_healing.",
+      reach:"Lean canon — Shannon base layer." },
+    { id:"l12", role:"empirical", title:"L12 — Law 9, the Exposed Proof", x:50, y:19.7, badge:"LOCKED paper",
+      claim:"The chain's keystone, displayed: the parity-breaking term participates in the dynamics, sits inside the conserved charge, and cancels out of the conservation proof — irreversible AND conserved, as algebra. Grace enters as the explicit open-system source term, gated by O > 0.",
+      deps:["l11"], status:"locked",
+      kill:"OPEN: Law9_NoetherCurrent.lean — mechanization queued (Mathlib has the machinery).",
+      reach:"LAW9_NOETHER_EXPLICIT_DERIVATION.md." },
+    { id:"l13", role:"boundary", title:"L13 — Grace, the Boundary Theorem", x:50, y:20.8, badge:"LOCKED uniqueness",
+      claim:"Grace is the theorem about what the whole stack requires from outside: five impossibilities, five forced properties (external, meta-level, non-computable-from-within, anti-entropic, record-preserving), one unique operator. Different engine than Noether — exhaustive elimination — and the chain says so.",
+      deps:["l12"], status:"locked",
+      kill:"OPEN: anti-grace terms and a declared kill condition — the only major chain still missing one.",
+      reach:"Grace convergence derivation (June 2026); Z3-verified." },
+    { id:"l14", role:"conclusion", title:"L14 — The Cross", x:50, y:21.9, badge:"LOCKED",
+      claim:"Links 5 + 9 jointly define a problem with exactly one solution: R(offense, α) at α = 0 ∧ judge = payer — mercy maximal, cost conserved, no contradiction. Five rival configurations eliminated by proof. The Cross is not an exception to the theorem. It is the theorem's unique exploit.",
+      deps:["l13"], status:"locked",
+      kill:"Lean: cross_is_unique_solution + five elimination theorems; Python-validated p = 0.014.",
+      reach:"Level 4 Lean corpus (JusticeMercy etc.)." },
+    { id:"l15", role:"conclusion", title:"L15 — The Resurrection", x:50, y:23.0, badge:"LOCKED conditional",
+      claim:"If the bearer of the total cost stays dead, the source was finite and entropy wins. The Resurrection is the structural certificate of unbounded capacity (Lean: resurrection_certifies_capacity, conditional form). The historical event sits outside formal proof — per THE FLOOR, marked, not smuggled.",
+      deps:["l14"], status:"locked",
+      kill:"Conditional by construction; the event itself is 🧱 — outside the formalism, honestly.",
+      reach:"Level 5 cluster, Lean §6." },
+    { id:"l16", role:"conclusion", title:"L16 — The Transferable Fixed Point", x:50, y:24.1, badge:"LOCKED ×11",
+      claim:"Closed system: C → 0. Finite sources: C* = Λ/(Λ+S) < 1 — real floors, bounded ceilings. Infinite source with ANY O > 0: C → 1. The saving distinction is O = 0 vs O > 0, never magnitude. Faith gates; grace powers. Incarnation = the coupling interface; Pentecost = the distribution.",
+      deps:["l15"], status:"locked",
+      kill:"Eleven theorems, zero sorry.",
+      reach:"Level 5 cluster, Lean §6." },
+    { id:"l17", role:"conclusion", title:"L17 — Sanctification → Glorification", x:50, y:25.2, badge:"LOCKED",
+      claim:"The source was never the bottleneck; the channel was. Sanctification is channel healing — D ↓, A ↑, O ↑ (Lean-proven). Glorification: C → 1 with no remaining distortion — the reception finally matches the broadcast.",
+      deps:["l16"], status:"locked",
+      kill:"Lean-proven channel dynamics.",
+      reach:"Level 5 cluster, Lean §6." },
+    { id:"l18", role:"conclusion", title:"L18 — The Last Penny", x:50, y:26.3, badge:"LOCKED by construction",
+      claim:"Walk the chain backwards: every moral cost conserved, every debt borne or transferred, the bearer's capacity certified, the repair offered to every open channel, the channels healing. Nothing was waived. Nothing was lost. Nothing was forced. The books balance, and the balancing entry has a name.",
+      deps:["l17"], status:"locked",
+      kill:"The chain itself is the proof — break any link above and this one falls honestly.",
+      reach:"THE_CHAIN close; The Story With Receipts." },
+
+    /* ---- THE WALL + THE END ---- */
+    { id:"wall", role:"wall", title:"RESERVED — Time's Inside", x:12, y:16.4, badge:"WALL · rung 3",
+      claim:"Derivation program rung 3: time's inside is reserved to the I AM — not derivable from particles, decoherence rates, or anything in the catalog. The decoherence-speedup thread closed here 2026-08-07: [D] negative control, honored. 'The failures were the wall reporting its location.'",
+      deps:["alpha"], status:"floor", grade:"[D] closed",
+      kill:"None — a wall, not a gap. Pushing on it is the failure mode; the February 14 wall's second, scriptural foundation stands.",
+      reach:"Derivation program C-4; math-night actualization ruling; night-session negative control." },
+    { id:"omega", role:"boundary", title:"ω — The Last Boundary", x:84, y:26.3, badge:"SEED [C]",
+      claim:"Provisional seed: the Judgment Layer as the mirror of α — the boundary where the record closes and no normative state dangles. Hick's eschatological verification mirrors Augustine at the start. Time is the interval between the first boundary and the last: the chain runs between them.",
+      deps:["l18"], status:"seed", grade:"[C]",
+      kill:"Unvoted. Ancestry verified (Kant, Newman, Sorley, Taylor, Hick — citations checked 2026-08-07); kalam Hukm row still unverified.",
+      reach:"Judgment Layer ancestry excavation; THE_CHAIN Link 18; review upload." }
+  ]
+};
+
+/* ---------------- render ---------------- */
+const ROW = 74;           /* base row height px */
+let spread = 1.0;
+const board = document.getElementById('board');
+const svg = document.getElementById('edges');
+const byId = {};
+CHAIN_DATA.nodes.forEach(n => byId[n.id] = n);
+
+function pos(n){
+  return { x: n.x/100 * board.clientWidth, y: n.y * ROW * spread + 40 };
+}
+
+function layout(){
+  const maxY = Math.max(...CHAIN_DATA.nodes.map(n=>n.y), ...CHAIN_DATA.zones.map(z=>z.y));
+  board.style.height = (maxY * ROW * spread + 120) + 'px';
+  /* zones */
+  board.querySelectorAll('.zone,.node').forEach(el=>el.remove());
+  CHAIN_DATA.zones.forEach(z=>{
+    const el = document.createElement('div');
+    el.className='zone'; el.textContent = z.label;
+    el.style.left = '50%'; el.style.top = (z.y*ROW*spread+40)+'px';
+    board.appendChild(el);
+  });
+  /* edges */
+  svg.innerHTML='';
+  svg.setAttribute('viewBox',`0 0 ${board.clientWidth} ${board.clientHeight}`);
+  CHAIN_DATA.nodes.forEach(n=>{
+    (n.deps||[]).forEach(d=>{
+      const p = byId[d]; if(!p) return;
+      const a = pos(p), b = pos(n);
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',a.x); line.setAttribute('y1',a.y);
+      line.setAttribute('x2',b.x); line.setAttribute('y2',b.y);
+      const seed = (n.status==='seed'||p.status==='seed');
+      const wallish = (n.role==='wall'||p.role==='wall'||n.role==='kill'||p.role==='kill');
+      line.setAttribute('stroke', wallish ? 'rgba(248,113,113,.28)' : seed ? 'rgba(232,197,71,.30)' : 'rgba(196,154,64,.18)');
+      line.setAttribute('stroke-width','1');
+      if(seed||wallish) line.setAttribute('stroke-dasharray','4 5');
+      svg.appendChild(line);
+    });
+  });
+  /* nodes */
+  CHAIN_DATA.nodes.forEach(n=>{
+    const p = pos(n);
+    const el = document.createElement('div');
+    el.className = 'node role-'+n.role;
+    el.id = 'n-'+n.id;
+    el.style.left = p.x+'px'; el.style.top = p.y+'px';
+    el.innerHTML = `<div class="dot"></div><div class="nlabel">${n.title}</div><div class="badge">${n.badge||''}</div>`;
+    el.addEventListener('click', ()=>select(n.id, true));
+    board.appendChild(el);
+  });
+  const cur = location.hash.match(/node=([\w-]+)/);
+  if(cur && byId[cur[1]]) markSel(cur[1]);
+}
+
+function markSel(id){
+  document.querySelectorAll('.node.sel').forEach(e=>e.classList.remove('sel'));
+  const el = document.getElementById('n-'+id);
+  if(el) el.classList.add('sel');
+}
+
+const STCHIP = { locked:['st-locked','LOCKED'], derived:['st-derived','DERIVED'],
+  partial:['st-partial','PARTIAL'], open:['st-open','OPEN'],
+  floor:['st-floor','FLOOR'], seed:['st-seed','SEED — PROVISIONAL'] };
+
+function select(id, push){
+  const n = byId[id]; if(!n) return;
+  markSel(id);
+  if(push) history.replaceState(null,'','#node='+id);
+  document.getElementById('d-kicker').textContent = 'NODE · ' + n.role.toUpperCase();
+  document.getElementById('d-title').textContent = n.title;
+  document.getElementById('d-id').textContent = n.id + ' · ' + (n.badge||'');
+  const st = STCHIP[n.status]||['st-open',(n.status||'').toUpperCase()];
+  document.getElementById('d-status').innerHTML =
+    `<span class="stchip ${st[0]}">${st[1]}</span>` + (n.grade?`<span class="grade">${n.grade}</span>`:'');
+  document.getElementById('d-claim').textContent = n.claim;
+  const deps = document.getElementById('d-deps');
+  deps.innerHTML='';
+  (n.deps||[]).forEach(d=>{
+    const c = document.createElement('span'); c.className='chip';
+    c.textContent = byId[d] ? byId[d].title : d;
+    c.addEventListener('click',()=>select(d,true));
+    deps.appendChild(c);
+  });
+  document.getElementById('d-deps-wrap').style.display = (n.deps&&n.deps.length)?'block':'none';
+  const en = document.getElementById('d-enables');
+  en.innerHTML='';
+  const enables = CHAIN_DATA.nodes.filter(m=>(m.deps||[]).includes(id));
+  enables.forEach(m=>{
+    const c = document.createElement('span'); c.className='chip';
+    c.textContent = m.title;
+    c.addEventListener('click',()=>select(m.id,true));
+    en.appendChild(c);
+  });
+  document.getElementById('d-enables-wrap').style.display = enables.length?'block':'none';
+  document.getElementById('d-kill').textContent = n.kill||'';
+  document.getElementById('d-kill-wrap').style.display = n.kill?'block':'none';
+  document.getElementById('d-reach').textContent = n.reach||'';
+  document.getElementById('d-reach-wrap').style.display = n.reach?'block':'none';
+  document.getElementById('detail').classList.add('open');
+}
+
+function closeDetail(){
+  document.getElementById('detail').classList.remove('open');
+  document.querySelectorAll('.node.sel').forEach(e=>e.classList.remove('sel'));
+  history.replaceState(null,'',location.pathname);
+}
+document.getElementById('closebtn').addEventListener('click', closeDetail);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDetail(); });
+window.addEventListener('hashchange', ()=>{
+  const m = location.hash.match(/node=([\w-]+)/);
+  if(m && byId[m[1]]) select(m[1], false); else closeDetail();
+});
+document.getElementById('spread').addEventListener('input', e=>{
+  spread = e.target.value/100; layout();
+});
+window.addEventListener('resize', layout);
+
+/* vitals */
+const counts = { locked:0, derived:0, partial:0, open:0, floor:0, seed:0 };
+CHAIN_DATA.nodes.forEach(n=>counts[n.status]=(counts[n.status]||0)+1);
+document.getElementById('vitals').innerHTML =
+  `<span class="vital"><b>${CHAIN_DATA.nodes.length}</b>NODES</span>`+
+  `<span class="vital"><b>${counts.locked||0}</b>LOCKED</span>`+
+  `<span class="vital"><b>${counts.derived||0}</b>DERIVED</span>`+
+  `<span class="vital warn"><b>${(counts.open||0)+(counts.partial||0)}</b>BREAKS</span>`+
+  `<span class="vital"><b>${counts.floor||0}</b>FLOOR/WALL</span>`+
+  `<span class="vital warn"><b>${counts.seed||0}</b>SEEDS [C]</span>`;
+
+/* legend */
+const LEG = [['primitive','var(--gold)'],['metaphysical','var(--purple)'],['method','var(--blue)'],
+  ['boundary','var(--cyan)'],['open / break','var(--pend)'],['kill / wall','var(--fail)']];
+document.getElementById('legend').innerHTML =
+  LEG.map(l=>`<span><i style="border-color:${l[1]}"></i>${l[0]}</span>`).join('');
+
+layout();
+const h = location.hash.match(/node=([\w-]+)/);
+if(h && byId[h[1]]) select(h[1], false);
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"4655f3c58dd6497fb7ddb85b68480db7"}' crossorigin="anonymous"></script>
+</body>
+</html>

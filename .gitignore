@@ -59,3 +59,10 @@ python_backend/data/*
 tmp/
 temp/
 *.tmp
+
+node_modules/
+*.tsbuildinfo
+!dashboard/src/lib/
+!dashboard/src/lib/**
+
+FIS-*.zip

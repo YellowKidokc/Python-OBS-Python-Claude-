@@ -1,3 +1,18 @@
+# FIS Dashboard for Windows
+
+Extract the whole source archive. Install Python 3.12+ and Node.js 22.12+ on PATH. Double-click **Start Dashboard.bat**. First launch downloads locked npm dependencies. The browser opens /files on a local port. Close the console to stop. No database or API key is needed for browsing.
+
+**Working locally** — Choose a folder, filter paths, inspect text, find suggested terms, structured tags and wiki links. The former mock browser remains at /prototype/files. See DESKTOP.md for limits.
+
+**Portable edition** — For a smaller distribution, run npm ci and then npx vite build --config portable.config.ts inside dashboard. From the repository root run python package_desktop.py. Share FIS-Files.zip. The portable ZIP skips the research assets and third-party services. Run python test_desktop.py with Playwright and Edge installed to exercise an extracted copy.
+
+**Optional integrations** — The full source includes research-specific examples and static pages. Review before public distribution. Install python_backend/requirements.txt with pip for the legacy Flask service and PostgreSQL clients. The dashboard invokes its own Python adapters. It does not require the Flask server. The legacy AI classifier returns 503 until implemented. Automated linking, database writes, AI, sync and publishing have not been verified. The historical API notes below describe intended behavior.
+
+Set FIS_VAULT for your Obsidian folder and FIS_DB_ENV for a local file containing POSTGRES_HOST, POSTGRES_PORT, POSTGRES_USER and POSTGRES_PASSWORD. Database schemas and data must be supplied separately. River uses FIS_ENGINE, FIS_ARCHIVE, FIS_DESK and local FIS-RiverData databases. FIS_REPORTS and FIS_GRADES point to existing output directories. Page Engine runs separately on port 8971. The dashboard includes sample screens and project-specific workflows that require those resources.
+
+Source assembled from Python-OBS-Python-Claude- 394b7d4f and the local FIS-GUI dashboard, including the running navigation changes. Codex GPT-6, 2026-12-17.
+
+---
 # Theophysics Plugin System
 
 A comprehensive Obsidian plugin system for academic research, featuring AI-powered classification, automatic linking, and semantic analysis.
@@ -216,3 +231,4 @@ This project is in active development. See the issues for current tasks.
 ## License
 
 MIT License
+

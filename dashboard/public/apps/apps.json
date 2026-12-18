@@ -1,0 +1,11 @@
+[
+  {
+    "id": "atlas",
+    "name": "Click-Down Atlas",
+    "sigil": "✦",
+    "desc": "The whole field, sliced light — concept graph, six levels, and the questions chain.",
+    "path": "/atlas/index.html",
+    "tested": true,
+    "source": "Obsidian/.APP/Consilient/atlas"
+  }
+]

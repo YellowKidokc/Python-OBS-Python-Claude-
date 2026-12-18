@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Click-Down Atlas · The Consilient</title>
+<link rel="stylesheet" href="atlas-shell.css">
+<style>
+  .shell{max-width:1040px;margin:0 auto;padding:44px 26px 80px}
+  .head{margin-bottom:26px}
+  .levels{display:grid;gap:10px;margin-top:20px}
+  .arrow{text-align:center;color:var(--dim);font:600 10px var(--mono);letter-spacing:.14em;margin:2px 0}
+  .slice{margin-top:30px;border:1px solid var(--line);border-radius:14px;padding:18px;background:linear-gradient(165deg,var(--p2),var(--p))}
+  .slice h2{font:22px var(--serif);margin:0 0 4px}
+  .slice .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .slice .lab{font:600 9.5px var(--mono);letter-spacing:.14em;color:var(--dim);text-transform:uppercase;width:74px}
+  .count{margin-left:auto;font:600 11px var(--mono);color:var(--gold)}
+  .crumbs{margin-top:26px;font:600 10.5px var(--mono);letter-spacing:.1em;color:var(--dim);display:flex;gap:16px;flex-wrap:wrap}
+  .crumbs a{color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--line2)}
+  .crumbs a:hover{color:var(--gold)}
+</style></head>
+<body>
+<div class="gframe"><i class="tl">✦</i><i class="tr">✦</i><i class="bl">✦</i><i class="br">✦</i></div>
+<main class="shell">
+  <div class="head">
+    <div class="k">The Consilient · Click-Down Atlas</div>
+    <h1>Start wide. Click down. End at one atom.</h1>
+    <p class="sub">One research-navigation system in six levels. Open the whole field, or open a slice — one axiom family, one domain, one question tier — and the field loads only what you asked for. The data file loads once and is shared by every level.</p>
+    <p style="margin:14px 0 0"><a class="btn gold" href="07_QUESTIONS.html">Start with questions — the simple form →</a></p>
+  </div>
+
+  <section class="levels">
+    <a class="card" href="07_QUESTIONS.html"><div class="sigil">?</div><div><h2>07 · Questions</h2><p>The simple form: what each paper asks, what it resolves, what it leaves hanging — and which paper answers a hanging question. No axioms, no equations.</p></div><div class="meta"><b>recommended</b>the simple form</div></a>
+    <a class="card" href="08_ARCHITECTURE.html"><div class="sigil">⌬</div><div><h2>08 · Architecture — Vertical × Horizontal</h2><p>One comparison surface: six levels of reality read across ORBITS, information theory, light, the Master Equation and theology. Dynamics as bridge-columns, the circle with the Fruits at their station, bridge classes with receipts, and the failure log.</p></div><div class="meta"><b>candidate_draft</b>David rules</div></a>
+    <div class="arrow">↓ or go deep: the full six-level click-down</div>
+    <a class="card" href="01_field.html"><div class="sigil">✦</div><div><h2>01 · Global Concept Graph</h2><p>966 concepts across 64 axiom families — canvas-rendered, no dependencies. Pick a slice below or open the whole field.</p></div><div class="meta"><b>canvas</b>loads instantly</div></a>
+    <div class="arrow">↓ choose a concept or relationship</div>
+    <a class="card" href="02_WORLDVIEW_COMPARISON.html"><div class="sigil">⚖</div><div><h2>02 · Worldview Comparison</h2><p>Rival systems read the same evidence. Parallel columns, bridge highlighting, knockout cascade.</p></div><div class="meta"><b>28 KB</b>light</div></a>
+    <div class="arrow">↓ choose an interpretation and argument</div>
+    <a class="card" href="03_PAPER_SERIES_SPINE.html"><div class="sigil">⛓</div><div><h2>03 · Paper / Series Spine</h2><p>The actual order of a paper or series, where it breaks, and what breaks downstream.</p></div><div class="meta"><b>35 KB</b>light</div></a>
+    <div class="arrow">↓ choose a load-bearing step</div>
+    <a class="card" href="04_ATOM_LEDGER.html"><div class="sigil">▦</div><div><h2>04 · Atom Ledger</h2><p>Claims, proofs, evidence, Lean objects, objections, audits, receipts — filter and select.</p></div><div class="meta"><b>37 KB</b>light</div></a>
+    <div class="arrow">↓ choose one governed object</div>
+    <a class="card" href="05_ATOM_EVIDENCE_NEIGHBORHOOD.html"><div class="sigil">⬡</div><div><h2>05 · Atom Evidence Neighborhood</h2><p>Why one atom has its standing: premises, support, proof steps, rivals, kill conditions, receipts.</p></div><div class="meta"><b>20 KB</b>light</div></a>
+    <div class="arrow">↓ inspect the exact record</div>
+    <a class="card" href="06_ATOM_DOSSIER.html"><div class="sigil">◉</div><div><h2>06 · Atom Dossier</h2><p>The reconciled atom contract: what was tested, what remains open, ruling links.</p></div><div class="meta"><b>20 KB</b>light</div></a>
+  </section>
+
+  <section class="slice">
+    <div class="k">Open a slice · or take all of it</div>
+    <h2>Choose what the field loads</h2>
+    <p class="sub" style="margin:0">The repeatable unit of this corpus is the axiom family. Slice by family, domain, or question tier — every combination stays light because the graph only renders what passes the filter.</p>
+    <div class="row"><span class="lab">Domain</span><div class="chips" id="domChips">
+      <button class="chip on" data-v="">ALL</button><button class="chip" data-v="foundational">FOUNDATIONAL <b id="c-dom-foundational"></b></button><button class="chip" data-v="bridge">BRIDGE <b id="c-dom-bridge"></b></button><button class="chip" data-v="adversarial">ADVERSARIAL <b id="c-dom-adversarial"></b></button></div></div>
+    <div class="row"><span class="lab">Tier</span><div class="chips" id="qChips">
+      <button class="chip on" data-v="">ALL</button><button class="chip" data-v="q0">Q0 <b id="c-q0"></b></button><button class="chip" data-v="q1">Q1 <b id="c-q1"></b></button><button class="chip" data-v="q2">Q2 <b id="c-q2"></b></button><button class="chip" data-v="q7">Q7 <b id="c-q7"></b></button></div></div>
+    <div class="row"><span class="lab">Family</span><select id="famSel"><option value="">ALL 64 FAMILIES</option></select><span class="count" id="sliceCount"></span><a class="btn gold" id="openSlice" href="01_field.html">Open the field →</a></div>
+  </section>
+
+  <div class="crumbs">
+    <a href="../index.html">← The Consilient</a><a href="../iso-series/index.html">ISO Series · registry</a><a href="README.md">README · contract</a>
+  </div>
+
+  <div class="note"><strong>Prototype boundary.</strong> Preserved prototype data — no page here admits anything to canon, and no status label carries authority without a ruling receipt. The levels are projections of one future governed graph; see the README contract in the original packet.</div>
+</main>
+
+<script src="atlas-data.js"></script>
+<script>
+(function(){
+  var D=window.ATLAS_DATA,nodes=D.nodes,edges=D.edges;
+  function count(v){return nodes.filter(function(n){return v(n)?1:0}).length}
+  var byId={};nodes.forEach(function(n){byId[n.id]=n});
+  document.getElementById('c-dom-foundational').textContent=count(function(n){return n.domain==='foundational'});
+  document.getElementById('c-dom-bridge').textContent=count(function(n){return n.domain==='bridge'});
+  document.getElementById('c-dom-adversarial').textContent=count(function(n){return n.domain==='adversarial'});
+  ['q0','q1','q2','q7'].forEach(function(q){var el=document.getElementById('c-'+q);if(el)el.textContent=count(function(n){return n.q===q})});
+  var roots=nodes.filter(function(n){return n.type==='axiom'}).sort(function(a,b){return a.id<b.id?-1:1});
+  var sel=document.getElementById('famSel');
+  roots.forEach(function(r){var c=0;nodes.forEach(function(n){if(n.id===r.id||n.id.indexOf(r.id+'_')===0)c++});
+    sel.add(new Option(r.label+'  ·  '+c+' nodes',r.id))});
+  var state={domain:'',q:'',root:''};
+  function wire(id,key){document.querySelectorAll('#'+id+' .chip').forEach(function(b){b.addEventListener('click',function(){
+    document.querySelectorAll('#'+id+' .chip').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+    state[key]=b.dataset.v;upd();})})}
+  wire('domChips','domain');wire('qChips','q');
+  sel.addEventListener('change',function(){state.root=sel.value;upd()});
+  function upd(){
+    var vis=nodes.filter(function(n){
+      if(state.root && !(n.id===state.root||n.id.indexOf(state.root+'_')===0))return false;
+      if(state.domain && n.domain!==state.domain)return false;
+      if(state.q && n.q!==state.q)return false;
+      return true});
+    var vmap={};vis.forEach(function(n){vmap[n.id]=1});
+    var ve=edges.filter(function(e){return vmap[e.source]&&vmap[e.target]});
+    document.getElementById('sliceCount').textContent=vis.length+' nodes · '+ve.length+' edges';
+    var p='01_field.html?';var qs=[];
+    if(state.domain)qs.push('domain='+state.domain);
+    if(state.q)qs.push('q='+state.q);
+    if(state.root)qs.push('root='+state.root);
+    document.getElementById('openSlice').href=p+qs.join('&');}
+  upd();
+})();
+</script>
+</body></html>

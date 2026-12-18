@@ -1,0 +1,30 @@
+.pw .v-title a{display:flex;align-items:center;gap:6px}
+.pw .pw-cards,.pw-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin:15px 0 28px}
+.pw .pw-cards a,.pw-metrics>div{padding:18px;border:1px solid var(--border-default);border-radius:12px;background:var(--bg-panel);color:var(--text-primary);font-size:16px}
+.pw .pw-cards a:hover{border-color:var(--gold);background:var(--bg-elevated)}
+.pw-cards svg{float:right;color:var(--gold)}
+.pw-cards p{margin-bottom:0}
+.pw-metrics>div{background:var(--bg-sunken)}
+.pw-metrics small{text-transform:uppercase}
+.pw-metrics b{font-size:20px}
+.pw .pw-files,.pw-choices,.pw-scroll,.pw pre{max-height:52vh;overflow:auto;margin:14px 0}
+.pw .pw-files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:6px;max-height:200px}
+.pw .pw-files button{text-align:left;justify-content:flex-start;font-size:13px}
+.pw .pw-files svg{flex-shrink:0;color:var(--cyan)}
+.pw .pw-shortcuts,.pw-tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.pw .pw-shortcuts a,.pw-tags>*{padding:5px 10px;border-radius:6px;border:1px solid var(--border-default);color:var(--text-muted);font-size:12px}
+.pw .pw-shortcuts a[aria-current],.pw .pw-shortcuts a:hover{background:var(--gold-dim);color:var(--gold)}
+.pw table{font-size:13px;width:100%}
+.pw th,.pw td{padding:8px;border:1px solid var(--border-default);min-width:80px;max-width:400px;text-align:left}
+.pw article{padding:16px 0;border-top:1px solid var(--border-default);font-size:14px;line-height:1.7}
+.pw article div b{color:var(--cyan);font-weight:500;margin-right:12px}
+.pw .v-line select{min-width:140px;flex:1;width:auto}
+.pw .pw-grade{display:grid;grid-template-columns:1fr 2fr 40px;align-items:center;gap:10px;margin:20px 0}
+.pw-grade small{grid-column:1/-1}
+.pw progress{accent-color:var(--cyan);width:100%}
+.pw h3{font-size:18px;font-weight:600;margin:15px 0}
+.pw textarea,.pw iframe{width:100%;height:55vh;background:var(--bg-sunken);margin:14px 0;padding:12px}
+.pw .v-panel .v-title{margin-bottom:4px}
+.pw .v-panel .v-title b{max-width:75%}
+.pw details{margin:14px 0}
+.pw .v-panel .v-line label{min-width:0}

@@ -1,0 +1,12 @@
+
+.river .r-card{display:grid;gap:5px;background:var(--bg-panel);border:1px solid var(--border-default);padding:18px;border-radius:14px}
+.river .r-card:hover{border-color:var(--gold)}
+.r-card:nth-child(2){color:var(--cyan)}.r-card:nth-child(3){color:var(--blue)}.r-card:nth-child(4){color:var(--purple)}
+.r-card small{color:var(--text-muted)}
+.r-service{display:grid;grid-template-columns:160px 1fr 110px;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid var(--border-subtle)}
+.river code{display:block;font:13px/1.6 'IBM Plex Mono',monospace;overflow-wrap:anywhere}
+.r-service code{color:var(--text-muted)}
+.r-row{padding:14px 0;border-top:1px solid var(--border-default)}
+.r-row p{font-size:13px;margin:5px 0}.r-row select{max-width:190px}
+.river details{padding:10px 0}
+@media(max-width:780px){.r-service{grid-template-columns:1fr}}
