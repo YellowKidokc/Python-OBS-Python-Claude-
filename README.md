@@ -238,3 +238,6 @@ MIT License
 Start Dashboard.bat opens the local dashboard. Choose Obsidian Research. The bundled Definition-Atlas-Obsidian.zip installs into a vault’s .obsidian/plugins folder. Enable Definition Atlas there. The two desktop companion commands use port 3000. If 3000 is busy, use the browser at the dashboard’s actual address. The browser uses the plugin core for drafts and reading notes, without live vault write access. Keep original notes and check downloaded drafts before adoption.
 
 For AI research, set DEEPSEEK_API_KEY in the dashboard process environment. Only explicitly selected public queries go to Wikipedia or Crossref. Review and redact the editable prompt before each paid request. Check references independently. Browser snippets can omit context. Crossref results are bibliographic metadata. The separate legacy classifier remains disabled.
+
+## API Console
+The left sidebar opens /api/index.html. Refresh stations reads numbered folders, BACKSIDE/station.json files and 00_AUTO/BACKSIDE/pipeline.json. No station executes. Set FIS_APICALLS to an absolute folder, or save that path in %LOCALAPPDATA%\FIS-settings\apicalls.txt. The fallback is .APICALLS under FIS_VAULT. The ZIP excludes local configuration and station data.

@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LIVE CALLS — the calls, the records</title><style>
+<title>API Console · Station library</title><style>
 :root{--ink:#e6e4dc;--mute:#9c9a92;--line:#2c2c2a;--bg:#0f0f0e;--card:#181817;--acc:#afa9ec;--acc2:#5dcaa5;--get:#85b7eb;--post:#fac775;--red:#e24b4a;--warn:#f0997b}
 *{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
 main{max-width:960px;margin:0 auto;padding:36px 24px 80px}a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
@@ -23,7 +23,23 @@ nav.crumbs{font-size:14px;color:var(--mute);margin-bottom:16px}
 </style></head>
 <body><main>
 <nav class="crumbs"><a href="/">← File Intelligence Hub</a></nav>
-<header><h1>LIVE CALLS</h1>
+<style>
+#stationList details{border-bottom:1px solid var(--line);padding:12px 0}
+#stationList summary{cursor:pointer;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#stationList summary strong{flex:1;min-width:180px}
+#stationList p{padding:8px 14px;margin:0;overflow-wrap:anywhere}
+#stationList summary:before{content:"+";color:var(--acc2)}
+#stationList details[open] summary:before{content:"−"}
+#stationFilter{flex:1;min-width:160px;background:var(--card);color:var(--ink);border:1px solid #494949;border-radius:8px;padding:10px;font:inherit}
+#stationRoot{overflow-wrap:anywhere}
+</style>
+<header><h1>API Console</h1><p class="meta" id="stationRoot">Reading .APICALLS…</p></header>
+<div class="pills" style="flex-wrap:wrap"><input id="stationFilter" aria-label="Filter stations" placeholder="Find a station, code or provider"><button class="pill" id="refreshStations">↻ Refresh stations</button></div>
+<p id="stationStatus" role="status"></p><p id="pipelineOrder"></p>
+<section id="stationList" aria-label="Station library"></section>
+<p class="small">Read-only · Expand a folder for its record. Pipeline order comes from 00_AUTO. Listing a station does not run it.</p>
+<script src="./stations.js"></script>
+<header><h2>Service checks</h2>
 <p class="meta">Every service this program runs, as one CHAPEL row each — the call on the left, the code button for its record on the right. Rows served by this hub answer <em>live</em>; rows on other ports report reachability, and the curl to read them yourself. The browser blocks cross-origin reads — that is a rule, not a failure. Nothing here is a ruling.</p></header>
 
 <div class="pills"><button class="pill" id="recheck">↻ recheck all</button><span class="small" id="allstat" style="align-self:center"></span></div>

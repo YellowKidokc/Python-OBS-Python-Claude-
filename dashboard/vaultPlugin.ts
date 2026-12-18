@@ -1,3 +1,4 @@
+import {apiStations} from './apiStations'
 import {research} from './research'
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { createInterface } from 'node:readline'
@@ -48,6 +49,10 @@ export default function vaultPlugin(): Plugin {
           if(request.action==='atlasResearch'){
             try{res.end(JSON.stringify(await research(request)))}
             catch{res.end(JSON.stringify({error:'The service could not be reached. No automatic retry.'}))}
+            return
+          }
+          if(request.action==='apiStations'){
+            try{res.end(JSON.stringify(await apiStations()))}catch{res.statusCode=503;res.end('{}')}
             return
           }
           if(request.action==='health'){res.end(JSON.stringify({ok:true}));return}
